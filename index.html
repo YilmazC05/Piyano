@@ -6,7 +6,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Sanal Piyano Stüdyosu</title>
-  <!-- Tone.js CDN (Gerçek Salamander Grand Piano Sampler için) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <style>
     :root {
@@ -65,13 +64,7 @@
       flex-shrink: 0;
     }
 
-    .brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
-
+    .brand-wrap { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .brand { font-weight: 700; font-size: 13px; }
 
     .sound-badge {
@@ -89,25 +82,8 @@
       border-color: rgba(34, 197, 94, 0.4);
     }
 
-    .tabs {
-      display: flex;
-      gap: 3px;
-      background: rgba(0, 0, 0, 0.28);
-      padding: 2px;
-      border-radius: 8px;
-    }
-
-    .tab-btn {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 5px 8px;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
+    .tabs { display: flex; gap: 3px; background: rgba(0, 0, 0, 0.28); padding: 2px; border-radius: 8px; }
+    .tab-btn { border: 0; background: transparent; color: var(--muted); padding: 5px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; cursor: pointer; }
     .tab-btn.active { background: var(--accent); color: #fff; }
 
     .controls {
@@ -124,12 +100,7 @@
       font-size: 11px;
     }
 
-    .row {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
+    .row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 
     select, button {
       font-family: inherit;
@@ -166,18 +137,10 @@
       transition: background 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .stage.miss-flash {
-      box-shadow: inset 0 0 80px rgba(239, 68, 68, 0.55);
-      background: radial-gradient(circle at 50% 50%, rgba(127, 29, 29, 0.55) 0%, #0d0f20 80%);
-    }
-
+    .stage.miss-flash { box-shadow: inset 0 0 80px rgba(239, 68, 68, 0.55); background: radial-gradient(circle at 50% 50%, rgba(127, 29, 29, 0.55) 0%, #0d0f20 80%); }
     .stage.soft-warn { box-shadow: inset 0 0 70px rgba(245, 158, 11, 0.45); }
     .stage.good-flash { box-shadow: inset 0 0 70px rgba(34, 197, 94, 0.45); }
-
-    .stage.hit-blue {
-      background: radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.85) 0%, #0d0f20 90%) !important;
-      box-shadow: inset 0 0 90px rgba(59, 130, 246, 0.8) !important;
-    }
+    .stage.hit-blue { background: radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.85) 0%, #0d0f20 90%) !important; box-shadow: inset 0 0 90px rgba(59, 130, 246, 0.8) !important; }
 
     .note-ball {
       position: absolute;
@@ -263,34 +226,13 @@
       z-index: 5;
     }
 
-    .edu-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #0b1020;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-    }
-
-    .edu-big-pic {
-      font-size: 46px;
-      line-height: 1;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
-      animation: gentleFloat 1.8s ease-in-out infinite;
-    }
-
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-5px); }
-    }
-
-    .edu-prompt { font-size: 18px; font-weight: 800; line-height: 1.25; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
+    .edu-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #0b1020; }
+    .edu-big-pic { font-size: 46px; line-height: 1; animation: gentleFloat 1.8s ease-in-out infinite; }
+    @keyframes gentleFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    .edu-prompt { font-size: 18px; font-weight: 800; line-height: 1.25; color: #fff; }
     .edu-sub { font-size: 12px; color: var(--muted); }
     .edu-seq-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
-    .edu-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); border: 2px solid rgba(255, 255, 255, 0.35); transition: transform 0.15s ease, background 0.15s ease; }
+    .edu-dot { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); border: 2px solid rgba(255, 255, 255, 0.35); }
     .edu-dot.done { background: #22c55e; border-color: #bbf7d0; transform: scale(1.1); }
 
     .piano-wrap {
@@ -298,7 +240,7 @@
       width: 100%;
       height: 215px;
       max-height: 36vh;
-      min-height: 115px;
+      min-height: 120px;
       flex-shrink: 0;
       background: #0b0c16;
       border-radius: 10px;
@@ -346,10 +288,9 @@
     body.kids-mode .white-key .key-pic { font-size: 26px; margin-bottom: 3px; }
     body.kids-mode .white-key { font-size: 12px; font-weight: 800; }
 
-    .white-key .key-dot { width: 10px; height: 10px; border-radius: 50%; margin-bottom: 3px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); pointer-events: none; }
+    .white-key .key-dot { width: 10px; height: 10px; border-radius: 50%; margin-bottom: 3px; pointer-events: none; }
     .white-key.active { background: linear-gradient(180deg, #c7d2fe 0%, #6366f1 100%); color: #fff; transform: translateY(2px); }
     .white-key.hint-glow { box-shadow: inset 0 0 0 4px #fde047, 0 0 18px #fde047; animation: hintPulse 0.6s infinite alternate; }
-
     @keyframes hintPulse { from { filter: brightness(1); } to { filter: brightness(1.18); } }
 
     .black-key {
@@ -382,23 +323,6 @@
     table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
     th, td { padding: 6px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
     th { color: var(--muted); font-weight: 600; }
-
-    @media (orientation: landscape) and (max-height: 550px) {
-      .app { gap: 3px; padding: 3px 6px max(3px, env(safe-area-inset-bottom)) 6px; }
-      header { padding: 3px 8px; flex-wrap: nowrap; overflow-x: auto; }
-      .sound-badge { display: none; }
-      .controls { padding: 3px 8px; flex-wrap: nowrap; overflow-x: auto; }
-      .stage { min-height: 112px; }
-      .edu-big-pic { font-size: 32px; }
-      .edu-prompt { font-size: 15px; }
-      .piano-wrap { height: 126px; }
-      .white-key { font-size: 10px; padding-bottom: 3px; }
-      .white-key .key-pic { font-size: 14px; }
-      body.kids-mode .white-key .key-pic { font-size: 20px; }
-      .white-key .key-dot { width: 8px; height: 8px; margin-bottom: 2px; }
-      .black-key { height: 52%; font-size: 7px; padding-bottom: 3px; }
-    }
-
     .hidden { display: none !important; }
   </style>
 </head>
@@ -456,53 +380,17 @@
             <option value="neseye_ovgu">Neşeye Övgü (Tam)</option>
           </optgroup>
           <optgroup label="Yeni Eklenenler">
-            <option value="hot_cross">Hot Cross Buns</option>
-            <option value="row_boat">Row Your Boat</option>
-            <option value="saints">When the Saints</option>
-            <option value="susanna">Oh Susanna</option>
-            <option value="skip_lou">Skip to My Lou</option>
-            <option value="old_man">This Old Man</option>
-            <option value="lightly">Lightly Row</option>
-            <option value="aunt_rhody">Aunt Rhody</option>
-            <option value="avignon">Sur le Pont d'Avignon</option>
-            <option value="alouette">Alouette</option>
-            <option value="merry">We Wish You a Merry Christmas</option>
-            <option value="silent">Silent Night</option>
-            <option value="joy">Joy to the World</option>
-            <option value="deck">Deck the Halls</option>
-            <option value="grace">Amazing Grace</option>
-            <option value="auld">Auld Lang Syne</option>
-            <option value="bonnie">My Bonnie</option>
-            <option value="clementine">Clementine</option>
-            <option value="scarborough">Scarborough Fair</option>
-            <option value="cancan">Can-Can</option>
-            <option value="minuet">Minuet (Sol Majör)</option>
-            <option value="kleine">Eine Kleine Nachtmusik</option>
-            <option value="danube">Mavi Tuna</option>
-            <option value="tell">William Tell</option>
-            <option value="morning">Sabah (Grieg)</option>
-            <option value="swan">Kuğu Gölü</option>
-            <option value="canon">Canon (Pachelbel)</option>
-            <option value="largo">Yeni Dünya (Largo)</option>
-            <option value="mountain">Dağ Kralının Mağarası</option>
             <option value="mary">Mary Had a Little Lamb</option>
             <option value="london">London Bridge</option>
             <option value="ali_baba">Ali Baba'nın Çiftliği</option>
             <option value="ay_isigi">Au Clair de la Lune</option>
             <option value="ninni">Brahms Ninnisi</option>
           </optgroup>
-          <optgroup label="Türküler & Anonim">
+          <optgroup label="Türküler & Klasik">
             <option value="mardin_kapi">Mardin Kapı Şen Ola (Tam)</option>
             <option value="uskudar">Üsküdar'a Gider İken (Tam)</option>
-            <option value="cokertme">Çökertme (Tam)</option>
             <option value="uzun_ince">Uzun İnce Bir Yoldayım (Tam)</option>
-            <option value="sari_gelin">Sarı Gelin (Tam)</option>
-            <option value="izmir_marsi">İzmir Marşı (Tam)</option>
-          </optgroup>
-          <optgroup label="Klasik & Evrensel">
             <option value="fur_elise">Für Elise (Tam)</option>
-            <option value="turk_marsi">Türk Marşı (Tam)</option>
-            <option value="greensleeves">Greensleeves (Tam)</option>
           </optgroup>
         </select>
 
@@ -511,7 +399,6 @@
           <option value="0.7">Yavaş</option>
           <option value="1" selected>Normal</option>
           <option value="1.4">Hızlı</option>
-          <option value="1.9">Daha Hızlı</option>
         </select>
 
         <button class="listen" id="listen-btn">🔊 Dinle</button>
@@ -543,7 +430,7 @@
 
     <div class="stage" id="stage">
       <div class="stage-hint" id="stage-hint">
-        Gerçek piyano sesiyle serbest çalabilir, <strong>Oyun Modu</strong>'nda şarkı öğrenebilir veya <strong>🧸 5 Yaş</strong> modunu açabilirsiniz.
+        Serbest çalabilir, <strong>Oyun Modu</strong>'nda şarkı öğrenebilir veya <strong>🧸 5 Yaş</strong> modunu açabilirsiniz.
       </div>
       <div class="edu-panel hidden" id="edu-panel">
         <div class="edu-badge" id="edu-badge">🎨 Notaları Tanı</div>
@@ -582,10 +469,7 @@
   </div>
 
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      document.addEventListener('gesturestart', e => e.preventDefault());
-      document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
-
+    (function () {
       const ALL_NOTES = [
         { n: 'C4', l: 'Do',  f: 261.63, b: false, c: '#ff6b6b', colorName: 'Kırmızı',  pic: '🍎', picName: 'Elma',       finger: '1' },
         { n: 'C#4',l: 'Do#', f: 277.18, b: true,  c: '#ff8787', colorName: 'Kırmızı',  pic: '🍎', picName: 'Elma',       finger: '' },
@@ -617,124 +501,6 @@
       const NOTE_MAP = Object.fromEntries(ALL_NOTES.map(x => [x.n, x]));
       const EDU_WHITE_POOL = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
 
-      const SONGS = {
-        haaland_akor: {
-          title: 'Haaland Haaland (Akorlu)',
-          notes: [
-            ['C4', 0], ['E4', 0],
-            ['D4', 1],
-            ['C4', 2], ['E4', 2],
-            ['G4', 3],
-            ['G4', 4], ['C4', 4],
-            ['G4', 4.5],
-            ['G4', 5],
-            ['A4', 5.5],
-            ['G4', 6], ['C4', 6],
-            ['C4', 7.5], ['E4', 7.5]
-          ]
-        },
-        daha_dun: { title: 'Daha Dün Annemizin', notes: [
-          ['C4',0],['D4',1],['E4',2],['C4',3],['C4',4],['D4',5],['E4',6],['C4',7],
-          ['E4',8],['F4',9],['G4',10],['E4',12],['F4',13],['G4',14],
-          ['G4',16],['A4',16.5],['G4',17],['F4',17.5],['E4',18],['C4',19],
-          ['G4',20],['A4',20.5],['G4',21],['F4',21.5],['E4',22],['C4',23],
-          ['C4',24],['G4',25],['C4',26],['C4',28],['G4',29],['C4',30]
-        ]},
-        mini_mini: { title: 'Mini Mini Bir Kuş', notes: [
-          ['G4',0],['G4',1],['E4',2],['G4',3],['G4',4],['E4',5],['C4',6],
-          ['D4',8],['E4',9],['F4',10],['E4',11],['D4',12],['C4',14],
-          ['G4',16],['G4',17],['A4',18],['G4',19],['F4',20],['E4',21],['D4',22],
-          ['E4',24],['F4',25],['G4',26],['E4',27],['D4',28],['C4',30]
-        ]},
-        twinkle: { title: 'Twinkle Twinkle', notes: [
-          ['C4',0],['C4',1],['G4',2],['G4',3],['A4',4],['A4',5],['G4',6],
-          ['F4',8],['F4',9],['E4',10],['E4',11],['D4',12],['D4',13],['C4',14],
-          ['G4',16],['G4',17],['F4',18],['F4',19],['E4',20],['E4',21],['D4',22],
-          ['G4',24],['G4',25],['F4',26],['F4',27],['E4',28],['E4',29],['D4',30],
-          ['C4',32],['C4',33],['G4',34],['G4',35],['A4',36],['A4',37],['G4',38],
-          ['F4',40],['F4',41],['E4',42],['E4',43],['D4',44],['D4',45],['C4',46]
-        ]},
-        happy_bday: { title: 'İyi Ki Doğdun', notes: [
-          ['C4',0],['C4',0.7],['D4',1.4],['C4',2.4],['F4',3.4],['E4',4.4],
-          ['C4',6],['C4',6.7],['D4',7.4],['C4',8.4],['G4',9.4],['F4',10.4],
-          ['C4',12],['C4',12.7],['C5',13.4],['A4',14.4],['F4',15.4],['E4',16.4],['D4',17.4],
-          ['A#4',19],['A#4',19.7],['A4',20.4],['F4',21.4],['G4',22.4],['F4',23.4]
-        ]},
-        kardes_yakup: { title: 'Kardeş Yakup', notes: [
-          ['C4',0],['D4',1],['E4',2],['C4',3],['C4',4],['D4',5],['E4',6],['C4',7],
-          ['E4',8],['F4',9],['G4',10],['E4',12],['F4',13],['G4',14],
-          ['G4',16],['A4',16.5],['G4',17],['F4',17.5],['E4',18],['C4',19],
-          ['G4',20],['A4',20.5],['G4',21],['F4',21.5],['E4',22],['C4',23],
-          ['C4',24],['G4',25],['C4',26],['C4',28],['G4',29],['C4',30]
-        ]},
-        jingle: { title: 'Jingle Bells', notes: [
-          ['E4',0],['E4',1],['E4',2],['E4',3.5],['E4',4.5],['E4',5.5],
-          ['E4',7],['G4',8],['C4',9],['D4',10],['E4',11],
-          ['F4',13],['F4',14],['F4',15],['F4',16],['F4',17],['E4',18],['E4',19],
-          ['E4',20],['D4',21],['D4',22],['E4',23],['D4',24],['G4',25.5]
-        ]},
-        neseye_ovgu: { title: 'Neşeye Övgü', notes: [
-          ['E4',0],['E4',1],['F4',2],['G4',3],['G4',4],['F4',5],['E4',6],['D4',7],
-          ['C4',8],['C4',9],['D4',10],['E4',11],['E4',12],['D4',13.5],['D4',14.5],
-          ['E4',16],['E4',17],['F4',18],['G4',19],['G4',20],['F4',21],['E4',22],['D4',23],
-          ['C4',24],['C4',25],['D4',26],['E4',27],['D4',28],['C4',29.5],['C4',30.5]
-        ]},
-        mardin_kapi: { title: 'Mardin Kapı Şen Ola', notes: [
-          ['E4',0],['E4',1],['F4',2],['G4',3],['A4',4],['G4',5],['F4',6],['E4',7],
-          ['D4',8],['E4',9],['F4',10],['E4',11],['D4',12],['C4',13],
-          ['E4',15],['E4',16],['F4',17],['G4',18],['A4',19],['G4',20],['F4',21],['E4',22],
-          ['D4',23],['E4',24],['F4',25],['D4',26],['C4',27.5],['C4',28.5]
-        ]},
-        uskudar: { title: "Üsküdar'a Gider İken", notes: [
-          ['C4',0],['D4',1],['E4',2],['E4',3],['F4',4],['E4',5],['D4',6],['C4',7],
-          ['D4',8],['E4',9],['F4',10],['E4',11],['D4',12],['C4',13],
-          ['E4',15],['F4',16],['G4',17],['G4',18],['A4',19],['G4',20],['F4',21],['E4',22],
-          ['D4',23],['E4',24],['F4',25],['E4',26],['D4',27],['C4',28.5]
-        ]},
-        cokertme: { title: 'Çökertme', notes: [
-          ['E4',0],['G4',1],['A4',2],['A4',3],['G4',4],['F4',5],['E4',6],['D4',7],
-          ['E4',8],['F4',9],['E4',10],['D4',11],['C4',12],
-          ['A4',14],['A4',15],['G4',16],['F4',17],['E4',18],['F4',19],['G4',20],
-          ['E4',21],['F4',22],['E4',23],['D4',24],['C4',25.5]
-        ]},
-        uzun_ince: { title: 'Uzun İnce Bir Yoldayım', notes: [
-          ['A4',0],['A4',1],['G4',2],['F4',3],['E4',4],['F4',5],['G4',6],['E4',7],
-          ['D4',8],['E4',9],['F4',10],['E4',11],['D4',12],
-          ['A4',14],['G4',15],['A4',16],['B4',17],['A4',18],['G4',19],['F4',20],
-          ['E4',21],['F4',22],['E4',23],['D4',24],['E4',25],['D4',26.5]
-        ]},
-        sari_gelin: { title: 'Sarı Gelin', notes: [
-          ['A4',0],['B4',1],['C5',2],['B4',3],['A4',4],['G4',5],['A4',6],['G4',7],
-          ['F4',8],['E4',9],['D4',10],['E4',11],
-          ['A4',13],['A4',14],['G4',15],['F4',16],['E4',17],['F4',18],['G4',19],
-          ['E4',20],['D4',21],['E4',22],['D4',23.5]
-        ]},
-        izmir_marsi: { title: 'İzmir Marşı', notes: [
-          ['E4',0],['E4',1],['F4',2],['G4',3],['G4',4],['A4',5],['G4',6],['F4',7],
-          ['E4',8],['D4',9],['E4',10],['C4',12],
-          ['G4',14],['G4',15],['A4',16],['B4',17],['C5',18],['B4',19],['A4',20],
-          ['G4',21],['F4',22],['E4',23],['D4',24],['C4',25.5]
-        ]},
-        fur_elise: { title: 'Für Elise', notes: [
-          ['E5',0],['D#5',0.8],['E5',1.6],['D#5',2.4],['E5',3.2],['B4',4],['D5',4.8],['C5',5.6],['A4',6.6],
-          ['C4',8.2],['E4',9],['A4',9.8],['B4',10.8],
-          ['E4',12.4],['G#4',13.2],['B4',14],['C5',15],
-          ['E4',16.4],['E5',17.2],['D#5',18],['E5',18.8],['D#5',19.6],['E5',20.4],['B4',21.2],['D5',22],['C5',22.8],['A4',23.8]
-        ]},
-        turk_marsi: { title: 'Türk Marşı', notes: [
-          ['B4',0],['A4',0.7],['G#4',1.4],['A4',2.1],['C5',3],
-          ['D5',4.2],['C5',4.9],['B4',5.6],['C5',6.3],['E5',7.2],
-          ['F5',8.4],['E5',9.1],['D#5',9.8],['E5',10.5],['B4',11.2],['A4',11.9],['G#4',12.6],['A4',13.3],['B4',14],['A4',14.7],['G#4',15.4],['A4',16.1],['C5',17]
-        ]},
-        greensleeves: { title: 'Greensleeves', notes: [
-          ['A4',0],['C5',1],['D5',2],['E5',3.2],['F5',4],['E5',4.8],['D5',5.6],['B4',6.8],['G4',7.8],['A4',8.8],
-          ['B4',10],['C5',11],['A4',12.2],['A4',13],['G#4',13.8],['A4',14.6],['B4',15.8],['G#4',16.8],['E4',17.8],
-          ['A4',19],['C5',20],['D5',21],['E5',22.2],['F5',23],['E5',23.8],['D5',24.6],['B4',25.8],['G4',26.8],['A4',27.8]
-        ]}
-      };
-
-      SONGS.daha_dun.notes = SONGS.twinkle.notes;
-
       function mel(text) {
         let beat = 0;
         return text.trim().split(/\s+/).map(t => {
@@ -745,125 +511,86 @@
         });
       }
 
-      Object.assign(SONGS, {
+      const SONGS = {
+        haaland_akor: {
+          title: 'Haaland Haaland (Akorlu)',
+          notes: [
+            ['C4', 0], ['E4', 0], ['D4', 1], ['C4', 2], ['E4', 2], ['G4', 3],
+            ['G4', 4], ['C4', 4], ['G4', 4.5], ['G4', 5], ['A4', 5.5], ['G4', 6], ['C4', 6],
+            ['C4', 7.5], ['E4', 7.5]
+          ]
+        },
+        daha_dun: { title: 'Daha Dün Annemizin', notes: mel('C C G G A A G:2 F F E E D D C:2 G G F F E E D:2 G G F F E E D:2 C C G G A A G:2 F F E E D D C:2') },
+        mini_mini: { title: 'Mini Mini Bir Kuş', notes: mel('G G E G G E C:2 D E F E D C:2 G G A G F E D E F G E D C:2') },
+        twinkle: { title: 'Twinkle Twinkle', notes: mel('C C G G A A G:2 F F E E D D C:2') },
+        happy_bday: { title: 'İyi Ki Doğdun', notes: mel('C:.7 C:.7 D C F E:2 C:.7 C:.7 D C G F:2 C:.7 C:.7 C5 A F E D:2 A#4:.7 A#4:.7 A F G F:2') },
+        kardes_yakup: { title: 'Kardeş Yakup', notes: mel('C D E C C D E C E F G:2 E F G:2') },
+        jingle: { title: 'Jingle Bells', notes: mel('E E E:2 E E E:2 E G C D E:4 F F F F F E E E D D E D G:2') },
+        neseye_ovgu: { title: 'Neşeye Övgü', notes: mel('E E F G G F E D C C D E E:.5 D:2 E E F G G F E D C C D E D:.5 C:2') },
         mary: { title: 'Mary Had a Little Lamb', notes: mel('E D C D E E E:2 D D D:2 E G G:2 E D C D E E E E D D E D C:2') },
-        london: { title: 'London Bridge', notes: mel('G:1.5 A:0.5 G F E F G:2 D E F:2 E F G:2 G:1.5 A:0.5 G F E F G:2 D:2 G:2 E C:2') },
-        ali_baba: { title: "Ali Baba'nın Çiftliği", notes: mel('G G G D E E D:2 B B A A G:3 D G G G D E E D:2 B B A A G:3') },
-        ay_isigi: { title: 'Au Clair de la Lune', notes: mel('C C C D E:2 D:2 C E D D C:4 C C C D E:2 D:2 C E D D C:4') },
-        ninni: { title: 'Brahms Ninnisi', notes: mel('E:0.5 E:0.5 G:2 E:0.5 E:0.5 G:2 E:0.5 G:0.5 C5 B:1.5 A:0.5 A G:2 D:0.5 E:0.5 F D D:0.5 E:0.5 F:2 D:0.5 F:0.5 B:0.5 A:0.5 G B C5:2 C:0.5 C:0.5 C5:2 A:0.5 F:0.5 G:2 E:0.5 C:0.5 F G A G:2 C:0.5 C:0.5 C5:2 A:0.5 F:0.5 G:2 E:0.5 C:0.5 F E D C:2') },
-        hot_cross: { title: 'Hot Cross Buns', notes: mel('E D C:2 E D C:2 C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5 E D C:2') },
-        row_boat: { title: 'Row Your Boat', notes: mel('C:1.5 C:1.5 C D:.5 E:1.5 E D:.5 E F:.5 G:3 C5:.5 C5:.5 C5:.5 G:.5 G:.5 G:.5 E:.5 E:.5 E:.5 C:.5 C:.5 C:.5 G F:.5 E D:.5 C:3') },
-        saints: { title: 'When the Saints', notes: mel('C E F G:5 C E F G:5 C E F G:2 E:2 C:2 E:2 D:5 E E D C:3 C E:2 G:2 G F:4 E F G:2 E:2 C:2 D:2 C:4') },
-        susanna: { title: 'Oh Susanna', notes: mel('C:.5 D:.5 E G G:1.5 A:.5 G E C:1.5 D:.5 E E D C D:2 C:.5 D:.5 E G G:1.5 A:.5 G E C:1.5 D:.5 E E D D C:3') },
-        skip_lou: { title: 'Skip to My Lou', notes: mel('E E C C E:.5 E:.5 E G:2 D D B B D:.5 D:.5 D F:2 E E C C E:.5 E:.5 E G:2 D E F E D C C:2') },
-        old_man: { title: 'This Old Man', notes: mel('G E G:2 G E G:2 A G F E D E F:2 E:.5 F:.5 G C C:.5 C:.5 C:.5 D:.5 E:.5 F:.5 G:2 G:.5 D D:.5 F E D C:2') },
-        lightly: { title: 'Lightly Row', notes: mel('G E E:2 F D D:2 C D E F G G G:2 G E E:2 F D D:2 C E G G C:4') },
-        aunt_rhody: { title: 'Aunt Rhody', notes: mel('E:1.5 D:.5 C C D:2 D:1.5 F:.5 E D C:2') },
-        avignon: { title: "Sur le Pont d'Avignon", notes: mel('C C C:2 D D D:2 E F G C D E F D G G G:2 A A A:2 G F E C D E F D C:2') },
-        alouette: { title: 'Alouette', notes: mel('C:1.5 D:.5 E E D:.5 C:.5 D:.5 E:.5 C G:2 C:1.5 D:.5 E E D:.5 C:.5 D:.5 E:.5 C:3') },
-        merry: { title: 'We Wish You a Merry Christmas', notes: mel('G C5 C5:.5 D5:.5 C5:.5 B:.5 A A A D5 D5:.5 E5:.5 D5:.5 C5:.5 B G G E5 E5:.5 F5:.5 E5:.5 D5:.5 C5 A G:.5 G:.5 A D5 B C5:2') },
-        silent: { title: 'Silent Night', notes: mel('G:1.5 A:.5 G E:3 G:1.5 A:.5 G E:3 D5:2 D5 B:3 C5:2 C5 G:3 A:2 A C5:1.5 B:.5 A G:1.5 A:.5 G E:3') },
-        joy: { title: 'Joy to the World', notes: mel('C5:2 B:1.5 A:.5 G:3 F E:2 D:2 C:3 G A:3 A B:3 B C5:4') },
-        deck: { title: 'Deck the Halls', notes: mel('G:1.5 F:.5 E D C D E C D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5 C B4 C:2') },
-        grace: { title: 'Amazing Grace', notes: mel('G C5:2 E5:.5 C5:.5 E5:2 D5 C5:2 A G:2 G C5:2 E5:.5 C5:.5 E5:2 D5 G5:5') },
-        auld: { title: 'Auld Lang Syne', notes: mel('C F:1.5 F:.5 F A G:1.5 F:.5 G A F:1.5 F:.5 A C5 D5:3 D5 C5:1.5 A:.5 A F G:1.5 F:.5 G A F:1.5 D:.5 D C F:3') },
-        bonnie: { title: 'My Bonnie', notes: mel('G E5 D5 C5 D5 C5 A G E:3 G E5 D5 C5 C5 B C5 D5:4') },
-        clementine: { title: 'Clementine', notes: mel('C:.5 C:.5 C G E:.5 E:.5 E C C:.5 E:.5 G G:1.5 F:.5 E D:3') },
-        scarborough: { title: 'Scarborough Fair', notes: mel('D:2 D A:2 A E:1.5 F:.5 E D:4 A C5 D5:2 C5 A B G A:4') },
-        cancan: { title: 'Can-Can', notes: mel('C:2 D:.5 F:.5 E:.5 D:.5 G G G:.5 A:.5 E:.5 F:.5 D D D:.5 F:.5 E:.5 D:.5 C:.5 C5:.5 B:.5 A:.5 G:.5 F:.5 E:.5 D:.5') },
-        minuet: { title: 'Minuet (Sol Majör)', notes: mel('D5 G:.5 A:.5 B:.5 C5:.5 D5 G G E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G G C5 D5:.5 C5:.5 B:.5 A:.5 B C5:.5 B:.5 A:.5 G:.5 F#:.5 G:.5 A:.5 B:.5 G:.5 A:3') },
-        kleine: { title: 'Eine Kleine Nachtmusik', notes: mel('C5:1.5 G:.5 C5:1.5 G:.5 C5:.5 G:.5 C5:.5 E5:.5 G5:2 F5:1.5 D5:.5 F5:1.5 D5:.5 F5:.5 D5:.5 B:.5 D5:.5 G:2') },
-        danube: { title: 'Mavi Tuna', notes: mel('C C E G G:3 G5 G5:2 E5 E5:2 C C E G G:3 G5 G5:2 F5 F5:3') },
-        tell: { title: 'William Tell', notes: mel('G:.25 G:.25 G:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 D5:.5 E5:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 E5:.25 E5:.25 D5:.5 B:.5 G:.5') },
-        morning: { title: 'Sabah (Grieg)', notes: mel('G E D C D E G E D C D:.5 E:.5 D:.5 E:.5 G E G A E A G E D C:2') },
-        swan: { title: 'Kuğu Gölü', notes: mel('E5:3 A:.5 B:.5 C5:.5 D5:.5 E5:1.5 C5:.5 E5:1.5 C5:.5 E5:1.5 A:.5 C5:.5 A:.5 F:.5 C5:.5 A:3') },
-        canon: { title: 'Canon (Pachelbel)', notes: mel('F#5:2 E5:2 D5:2 C#5:2 B:2 A:2 B:2 C#5:2 D5:2 C#5:2 B:2 A:2 G:2 F#:2 G:2 E:2') },
-        largo: { title: 'Yeni Dünya (Largo)', notes: mel('E:1.5 G:.5 G:2 E:1.5 D:.5 C:2 D E G E D:4 E:1.5 G:.5 G:2 E:1.5 D:.5 C:2 D E D:1.5 C:.5 C:4') },
-        mountain: { title: 'Dağ Kralının Mağarası', notes: mel('A B C5 D5 E5 C5 E5:2 D#5 B D#5:2 D5 A# D5:2 A B C5 D5 E5 C5 E5 A5 G5 E5 C5 E5 G5:4') }
-      });
-
-      Object.values(SONGS).forEach(song => {
-        const offset = Math.max(...song.notes.map(x => x[1])) + 3;
-        song.notes = song.notes.concat(song.notes.map(([n, b]) => [n, b + offset]));
-      });
+        london: { title: 'London Bridge', notes: mel('G:1.5 A:.5 G F E F G:2 D E F:2 E F G:2') },
+        ali_baba: { title: "Ali Baba'nın Çiftliği", notes: mel('G G G D E E D:2 B B A A G:3') },
+        ay_isigi: { title: 'Au Clair de la Lune', notes: mel('C C C D E:2 D:2 C E D D C:4') },
+        ninni: { title: 'Brahms Ninnisi', notes: mel('E:.5 E:.5 G:2 E:.5 E:.5 G:2 E:.5 G:.5 C5 B:1.5 A:.5 A G:2') },
+        mardin_kapi: { title: 'Mardin Kapı Şen Ola', notes: mel('E E F G A G F E D E F E D C:2') },
+        uskudar: { title: "Üsküdar'a Gider İken", notes: mel('C D E E F E D C D E F E D C:2') },
+        uzun_ince: { title: 'Uzun İnce Bir Yoldayım', notes: mel('A A G F E F G E D E F E D:2') },
+        fur_elise: { title: 'Für Elise', notes: mel('E5:.8 D#5:.8 E5:.8 D#5:.8 E5:.8 B4:.8 D5:.8 C5:.8 A4:2') }
+      };
 
       let audioCtx = null, pianoSampler = null, samplerLoaded = false;
       const soundBadge = document.getElementById('sound-badge');
 
       function getAudioCtx() {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
         return audioCtx;
       }
 
       function unlockAudio() {
         getAudioCtx();
-        if (typeof Tone !== 'undefined' && Tone.context && Tone.context.state !== 'running') Tone.start().catch(() => {});
+        if (typeof Tone !== 'undefined' && Tone.context && Tone.context.state !== 'running') {
+          Tone.start().catch(() => {});
+        }
       }
 
       try {
         if (typeof Tone !== 'undefined' && Tone.Sampler) {
           pianoSampler = new Tone.Sampler({
-            urls: { C4: 'C4.mp3', 'D#4': 'Ds4.mp3', 'F#4': 'Fs4.mp3', A4: 'A4.mp3', C5: 'C5.mp3', 'D#5': 'Ds5.mp3', 'F#5': 'Fs5.mp3', A5: 'A5.mp3', C6: 'C6.mp3' },
+            urls: { C4: 'C4.mp3', 'D#4': 'Ds4.mp3', 'F#4': 'Fs4.mp3', A4: 'A4.mp3', C5: 'C5.mp3' },
             baseUrl: 'https://tonejs.github.io/audio/salamander/',
-            onload: () => { samplerLoaded = true; if (soundBadge) { soundBadge.textContent = 'Gerçek Piyano Hazır'; soundBadge.classList.add('ready'); } }
+            onload: () => {
+              samplerLoaded = true;
+              if (soundBadge) { soundBadge.textContent = 'Gerçek Piyano Hazır'; soundBadge.classList.add('ready'); }
+            }
           }).toDestination();
         }
       } catch (e) { samplerLoaded = false; }
 
       function playFallbackSynth(freq, inst) {
-        const ctx = getAudioCtx(), now = ctx.currentTime;
-        const masterGain = ctx.createGain(), filter = ctx.createBiquadFilter();
-        filter.type = 'lowpass';
-        if (inst === 'piano') {
-          filter.frequency.setValueAtTime(Math.min(freq * 6, 4800), now);
-          filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 380), now + 1.1);
-          masterGain.gain.setValueAtTime(0.0001, now);
-          masterGain.gain.linearRampToValueAtTime(0.36, now + 0.012);
-          masterGain.gain.exponentialRampToValueAtTime(0.14, now + 0.25);
-          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
-          const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), osc3 = ctx.createOscillator();
-          const g1 = ctx.createGain(), g2 = ctx.createGain(), g3 = ctx.createGain();
-          osc1.type = 'triangle'; osc1.frequency.setValueAtTime(freq, now); g1.gain.value = 0.72;
-          osc2.type = 'sine'; osc2.frequency.setValueAtTime(freq * 2, now); g2.gain.value = 0.26;
-          osc3.type = 'triangle'; osc3.frequency.setValueAtTime(freq * 3, now); g3.gain.value = 0.1;
-          osc1.connect(g1).connect(filter); osc2.connect(g2).connect(filter); osc3.connect(g3).connect(filter);
-          filter.connect(masterGain).connect(ctx.destination);
-          osc1.start(now); osc2.start(now); osc3.start(now);
-          osc1.stop(now + 1.85); osc2.stop(now + 1.85); osc3.stop(now + 1.85);
-        } else if (inst === 'epiano') {
-          filter.frequency.setValueAtTime(2200, now);
-          masterGain.gain.setValueAtTime(0.0001, now);
-          masterGain.gain.linearRampToValueAtTime(0.3, now + 0.015);
-          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
-          const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
-          osc1.type = 'sine'; osc1.frequency.setValueAtTime(freq, now);
-          osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq * 2.002, now);
-          const g2 = ctx.createGain(); g2.gain.value = 0.18;
-          osc1.connect(filter); osc2.connect(g2).connect(filter); filter.connect(masterGain).connect(ctx.destination);
-          osc1.start(now); osc2.start(now); osc1.stop(now + 1.45); osc2.stop(now + 1.45);
-        } else if (inst === 'organ') {
-          filter.frequency.setValueAtTime(1800, now);
-          masterGain.gain.setValueAtTime(0.0001, now);
-          masterGain.gain.linearRampToValueAtTime(0.22, now + 0.02);
-          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
-          const osc = ctx.createOscillator(); osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
-          osc.connect(filter).connect(masterGain).connect(ctx.destination); osc.start(now); osc.stop(now + 0.9);
-        } else {
-          filter.frequency.setValueAtTime(1600, now);
-          masterGain.gain.setValueAtTime(0.0001, now);
-          masterGain.gain.linearRampToValueAtTime(0.26, now + 0.05);
-          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
-          const osc = ctx.createOscillator(); osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
-          osc.connect(filter).connect(masterGain).connect(ctx.destination); osc.start(now); osc.stop(now + 1.25);
-        }
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        const osc = ctx.createOscillator();
+        osc.type = inst === 'organ' ? 'sawtooth' : inst === 'synth' ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        master.gain.setValueAtTime(0.001, now);
+        master.gain.linearRampToValueAtTime(0.28, now + 0.015);
+        master.gain.exponentialRampToValueAtTime(0.001, now + 1.2);
+        osc.connect(master).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.25);
       }
 
       function playNoteSound(noteName, freq) {
         unlockAudio();
         const inst = document.getElementById('inst-select').value;
         if (inst === 'piano' && samplerLoaded && pianoSampler) {
-          try { pianoSampler.triggerAttackRelease(noteName, '1.6'); return; } catch (e) {}
+          try { pianoSampler.triggerAttackRelease(noteName, '1.4'); return; } catch (e) {}
         }
         playFallbackSynth(freq, inst);
       }
@@ -874,62 +601,39 @@
       const RETRY_WORDS = ['Bir daha!', 'Yaklaştın!', 'Tekrar dene!'];
       const pickRandom = arr => arr[Math.floor(Math.random() * arr.length)];
 
-      function scoreVoice(v) {
-        const name = (v.name || '').toLowerCase(), lang = (v.lang || '').toLowerCase();
-        let s = 0;
-        if (lang.startsWith('tr')) s += 100;
-        if (name.includes('yelda')) s += 60;
-        if (name.includes('enhanced') || name.includes('gelişmiş') || name.includes('premium')) s += 45;
-        if (name.includes('natural') || name.includes('doğal') || name.includes('neural')) s += 40;
-        if (name.includes('emel') || name.includes('filiz') || name.includes('female') || name.includes('siri')) s += 25;
-        if (name.includes('compact') || name.includes('espeak')) s -= 30;
-        return s;
-      }
-
       function populateVoices() {
         if (!('speechSynthesis' in window) || !voiceSelect) return;
         const voices = window.speechSynthesis.getVoices() || [];
         if (!voices.length) return;
-        const trVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('tr'));
-        const list = (trVoices.length ? trVoices : voices).slice().sort((a, b) => scoreVoice(b) - scoreVoice(a));
-        availableVoices = list;
-        const prev = selectedVoiceURI;
+        const tr = voices.filter(v => (v.lang || '').toLowerCase().startsWith('tr'));
+        availableVoices = tr.length ? tr : voices;
         voiceSelect.innerHTML = '';
-        list.forEach(v => { const opt = document.createElement('option'); opt.value = v.voiceURI; opt.textContent = v.name + (v.lang ? ` (${v.lang})` : ''); voiceSelect.appendChild(opt); });
-        selectedVoiceURI = (prev && list.some(v => v.voiceURI === prev)) ? prev : (list[0]?.voiceURI || '');
+        availableVoices.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI;
+          opt.textContent = v.name;
+          voiceSelect.appendChild(opt);
+        });
+        selectedVoiceURI = availableVoices[0].voiceURI;
         voiceSelect.value = selectedVoiceURI;
       }
 
-      if ('speechSynthesis' in window) { populateVoices(); window.speechSynthesis.onvoiceschanged = populateVoices; }
-      voiceSelect.addEventListener('change', e => { selectedVoiceURI = e.target.value; speakTR('Merhaba! Hazırız.', 0.92, 1.15); });
-
-      function speakTR(text, rate = 0.92, pitch = 1.15) {
-        if (!('speechSynthesis' in window)) return;
-        try {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = 'tr-TR'; utter.rate = kidsMode ? Math.min(rate, 0.86) : rate; utter.pitch = pitch; utter.volume = 1.0;
-          if (availableVoices.length > 0) {
-            const chosen = availableVoices.find(v => v.voiceURI === selectedVoiceURI) || availableVoices[0];
-            if (chosen) utter.voice = chosen;
-          }
-          window.speechSynthesis.speak(utter);
-        } catch (e) {}
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
       }
 
-      function stopSpeech() { if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {} }
-
-      function playRewardFanfare() {
+      function speakTR(text, rate = 0.92, pitch = 1.15) {
+        if (!voiceEnabled || !('speechSynthesis' in window)) return;
         try {
-          const ctx = getAudioCtx(), now = ctx.currentTime;
-          [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
-            const osc = ctx.createOscillator(), gain = ctx.createGain();
-            osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now + i * 0.085);
-            gain.gain.setValueAtTime(0.0001, now + i * 0.085);
-            gain.gain.linearRampToValueAtTime(0.24, now + i * 0.085 + 0.015);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.085 + 0.35);
-            osc.connect(gain).connect(ctx.destination); osc.start(now + i * 0.085); osc.stop(now + i * 0.085 + 0.38);
-          });
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'tr-TR';
+          u.rate = kidsMode ? Math.min(rate, 0.86) : rate;
+          u.pitch = pitch;
+          const chosen = availableVoices.find(v => v.voiceURI === selectedVoiceURI);
+          if (chosen) u.voice = chosen;
+          window.speechSynthesis.speak(u);
         } catch (e) {}
       }
 
@@ -938,41 +642,65 @@
       let gameRunning = false, rafId = null, activeNotes = [], gameStartTime = 0;
       let score = 0, combo = 0, maxCombo = 0, hits = 0, misses = 0, currentSongKey = 'haaland_akor';
 
-      const stageEl = document.getElementById('stage'), pianoEl = document.getElementById('piano'), kidsModeBtn = document.getElementById('kids-mode-btn');
+      const stageEl = document.getElementById('stage');
+      const pianoEl = document.getElementById('piano');
+      const kidsModeBtn = document.getElementById('kids-mode-btn');
       let keyEls = {};
 
       function getVisibleNotes() { return oneOctave ? ALL_NOTES.slice(0, 13) : ALL_NOTES; }
 
       function buildPiano() {
         if (!pianoEl) return;
-        pianoEl.innerHTML = ''; keyEls = {};
-        const visible = getVisibleNotes(), whites = visible.filter(x => !x.b);
+        pianoEl.innerHTML = '';
+        keyEls = {};
+        const visible = getVisibleNotes();
+        const whites = visible.filter(x => !x.b);
         whites.forEach(item => {
-          const k = document.createElement('div'); k.className = 'white-key'; k.dataset.note = item.n;
-          if (kidsMode && item.finger) { const fb = document.createElement('span'); fb.className = 'finger-badge'; fb.textContent = item.finger; k.appendChild(fb); }
-          if (showLabels) { const pic = document.createElement('span'); pic.className = 'key-pic'; pic.textContent = item.pic; k.appendChild(pic); }
-          const dot = document.createElement('span'); dot.className = 'key-dot'; dot.style.background = item.c; k.appendChild(dot);
-          if (showLabels) { const lbl = document.createElement('span'); lbl.textContent = item.l; k.appendChild(lbl); }
-          attachKeyEvents(k, item.n); pianoEl.appendChild(k); keyEls[item.n] = k;
+          const k = document.createElement('div');
+          k.className = 'white-key';
+          k.dataset.note = item.n;
+          if (kidsMode && item.finger) {
+            const fb = document.createElement('span');
+            fb.className = 'finger-badge';
+            fb.textContent = item.finger;
+            k.appendChild(fb);
+          }
+          if (showLabels) {
+            const pic = document.createElement('span');
+            pic.className = 'key-pic';
+            pic.textContent = item.pic;
+            k.appendChild(pic);
+          }
+          const dot = document.createElement('span');
+          dot.className = 'key-dot';
+          dot.style.background = item.c;
+          k.appendChild(dot);
+          if (showLabels) {
+            const lbl = document.createElement('span');
+            lbl.textContent = item.l;
+            k.appendChild(lbl);
+          }
+          attachKeyEvents(k, item.n);
+          pianoEl.appendChild(k);
+          keyEls[item.n] = k;
         });
+
         const whiteWidthPct = 100 / whites.length;
         let whiteIdx = 0;
         visible.forEach(item => {
           if (!item.b) whiteIdx++;
           else {
-            const bk = document.createElement('div'); bk.className = 'black-key'; bk.dataset.note = item.n;
-            bk.style.width = (whiteWidthPct * 0.62) + '%'; bk.style.left = (whiteIdx * whiteWidthPct) + '%';
+            const bk = document.createElement('div');
+            bk.className = 'black-key';
+            bk.dataset.note = item.n;
+            bk.style.width = (whiteWidthPct * 0.62) + '%';
+            bk.style.left = (whiteIdx * whiteWidthPct) + '%';
             bk.textContent = showLabels ? item.l : '';
-            attachKeyEvents(bk, item.n); pianoEl.appendChild(bk); keyEls[item.n] = bk;
+            attachKeyEvents(bk, item.n);
+            pianoEl.appendChild(bk);
+            keyEls[item.n] = bk;
           }
         });
-        if (gameRunning) activeNotes.forEach(item => { if (!item.done) item.el.style.left = getNoteXPercent(item.note) + '%'; });
-      }
-
-      function ensureKeysFor(song) {
-        if (oneOctave && song.notes.some(([n]) => !keyEls[n])) {
-          oneOctave = false; document.getElementById('octave-btn').textContent = '2 Oktav'; buildPiano();
-        }
       }
 
       function attachKeyEvents(el, note) {
@@ -982,141 +710,135 @@
         el.addEventListener('pointercancel', () => releaseNote(note));
       }
 
-      function clearHints() { Object.values(keyEls).forEach(el => el.classList.remove('hint-glow')); }
-
       function pressNote(note) {
-        const info = NOTE_MAP[note]; if (!info) return;
+        const info = NOTE_MAP[note];
+        if (!info) return;
         playNoteSound(info.n, info.f);
-        if (voiceEnabled && currentTab !== 'game') speakTR(kidsMode ? `${info.l}, ${info.picName}` : info.l.replace('#', ' diyez'), 0.92, 1.15);
-        const el = keyEls[note]; if (el) el.classList.add('active');
+        if (currentTab !== 'game') speakTR(kidsMode ? `${info.l}, ${info.picName}` : info.l.replace('#', ' diyez'));
+        if (keyEls[note]) keyEls[note].classList.add('active');
         if (isRecording) recNotes.push({ note, t: performance.now() - recStart });
         if (gameRunning) checkHit(note);
         if (currentTab === 'edu') handleEduKeyPress(note);
       }
 
-      function releaseNote(note) { const el = keyEls[note]; if (el) el.classList.remove('active'); }
-
-      function spawnConfetti(count = 16) {
-        const colors = ['#ff6b6b', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#9775fa'];
-        const rect = stageEl.getBoundingClientRect(), ox = rect.width / 2, oy = rect.height / 2;
-        for (let i = 0; i < count; i++) {
-          const c = document.createElement('div'); c.className = 'confetti';
-          c.style.left = ox + 'px'; c.style.top = oy + 'px'; c.style.background = colors[i % colors.length];
-          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4, dist = 60 + Math.random() * 90;
-          c.style.setProperty('--dx', Math.cos(angle) * dist + 'px'); c.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
-          stageEl.appendChild(c); setTimeout(() => c.remove(), 950);
-        }
+      function releaseNote(note) {
+        if (keyEls[note]) keyEls[note].classList.remove('active');
       }
 
       function showPop(text, color = '#fde047') {
-        const p = document.createElement('div'); p.className = 'feedback-pop'; p.textContent = text; p.style.color = color;
-        stageEl.appendChild(p); setTimeout(() => p.remove(), 650);
+        const p = document.createElement('div');
+        p.className = 'feedback-pop';
+        p.textContent = text;
+        p.style.color = color;
+        stageEl.appendChild(p);
+        setTimeout(() => p.remove(), 650);
       }
 
       let eduMode = 'notes', eduStars = 0, eduStreak = 0, eduTargetNote = null, eduSeq = [], eduUserIdx = 0, eduLocked = false, eduTimers = [];
       const eduPanel = document.getElementById('edu-panel'), eduBadge = document.getElementById('edu-badge'), eduBigPic = document.getElementById('edu-big-pic');
       const eduPrompt = document.getElementById('edu-prompt'), eduSub = document.getElementById('edu-sub'), eduSeqDots = document.getElementById('edu-seq-dots');
 
-      function updateEduStats() { document.getElementById('edu-stars-val').textContent = eduStars + ' ⭐'; document.getElementById('edu-streak-val').textContent = eduStreak; }
-      function clearEduTimers() { eduTimers.forEach(id => clearTimeout(id)); eduTimers = []; clearHints(); }
-      function randomEduNote() { return EDU_WHITE_POOL[Math.floor(Math.random() * EDU_WHITE_POOL.length)]; }
+      function updateEduStats() {
+        document.getElementById('edu-stars-val').textContent = eduStars + ' ⭐';
+        document.getElementById('edu-streak-val').textContent = eduStreak;
+      }
+
+      function clearEduTimers() {
+        eduTimers.forEach(id => clearTimeout(id));
+        eduTimers = [];
+        Object.values(keyEls).forEach(el => el.classList.remove('hint-glow'));
+      }
 
       function startEduRound() {
-        clearEduTimers(); eduLocked = false; eduSeqDots.classList.add('hidden'); eduBigPic.classList.add('hidden');
+        clearEduTimers();
+        eduLocked = false;
+        eduSeqDots.classList.add('hidden');
+        eduBigPic.classList.add('hidden');
+        eduTargetNote = EDU_WHITE_POOL[Math.floor(Math.random() * EDU_WHITE_POOL.length)];
+        const info = NOTE_MAP[eduTargetNote];
         if (eduMode === 'notes') {
-          eduTargetNote = randomEduNote(); const info = NOTE_MAP[eduTargetNote];
-          eduBadge.textContent = '🎨 Notaları Tanı'; eduBadge.style.background = info.c;
-          eduBigPic.textContent = info.pic; eduBigPic.classList.remove('hidden');
+          eduBadge.textContent = '🎨 Notaları Tanı';
+          eduBadge.style.background = info.c;
+          eduBigPic.textContent = info.pic;
+          eduBigPic.classList.remove('hidden');
           eduPrompt.textContent = `${info.colorName} ${info.picName}... ${info.l}!`;
-          eduSub.textContent = kidsMode ? `${info.pic} ${info.picName} resmini ve ${info.colorName.toLowerCase()} rengi bul!` : 'Tuşların üzerindeki renkli resimlerden bul!';
-          speakTR(`${info.colorName} ${info.picName}... ${info.l}!`, 0.9, 1.15);
+          eduSub.textContent = `${info.pic} ${info.picName} resmini ve ${info.colorName.toLowerCase()} rengi bul!`;
+          speakTR(`${info.colorName} ${info.picName}... ${info.l}!`);
         } else if (eduMode === 'ear') {
-          eduTargetNote = randomEduNote();
-          eduBadge.textContent = '👂 Sesini Bul'; eduBadge.style.background = '#38d9a9';
-          eduBigPic.textContent = '👂'; eduBigPic.classList.remove('hidden');
-          eduPrompt.textContent = 'Hangi nota?'; eduSub.textContent = 'Tekrar dinlemek için 🔊 Tekrar Dinle butonuna bas.';
-          speakTR('Hangi nota?', 0.92, 1.15);
-          eduTimers.push(setTimeout(() => { const info = NOTE_MAP[eduTargetNote]; if (info) playNoteSound(info.n, info.f); }, 800));
-        } else if (eduMode === 'memory') {
-          eduBadge.textContent = '🧠 Beni Takip Et'; eduBadge.style.background = '#9775fa';
-          if (eduSeq.length === 0) eduSeq = [randomEduNote()];
-          eduUserIdx = 0; renderSeqDots(); playMemorySequence();
+          eduBadge.textContent = '👂 Sesini Bul';
+          eduBadge.style.background = '#38d9a9';
+          eduBigPic.textContent = '👂';
+          eduBigPic.classList.remove('hidden');
+          eduPrompt.textContent = 'Hangi nota?';
+          eduSub.textContent = 'Tekrar dinlemek için 🔊 Tekrar Dinle butonuna bas.';
+          eduTimers.push(setTimeout(() => playNoteSound(info.n, info.f), 500));
+        } else {
+          eduBadge.textContent = '🧠 Beni Takip Et';
+          eduBadge.style.background = '#9775fa';
+          if (!eduSeq.length) eduSeq = [eduTargetNote];
+          eduUserIdx = 0;
+          eduLocked = true;
+          eduPrompt.textContent = `Dikkatle izle (${eduSeq.length} nota)...`;
+          eduSeq.forEach((n, i) => {
+            eduTimers.push(setTimeout(() => {
+              const ni = NOTE_MAP[n], el = keyEls[n];
+              if (ni) playNoteSound(ni.n, ni.f);
+              if (el) { el.classList.add('hint-glow'); eduTimers.push(setTimeout(() => el.classList.remove('hint-glow'), 450)); }
+            }, 400 + i * 760));
+          });
+          eduTimers.push(setTimeout(() => { eduLocked = false; eduPrompt.textContent = 'Şimdi senin sıran! ✨'; }, 400 + eduSeq.length * 760));
         }
-      }
-
-      function renderSeqDots() {
-        eduSeqDots.classList.remove('hidden'); eduSeqDots.innerHTML = '';
-        eduSeq.forEach((_, idx) => { const d = document.createElement('div'); d.className = 'edu-dot' + (idx < eduUserIdx ? ' done' : ''); eduSeqDots.appendChild(d); });
-      }
-
-      function playMemorySequence() {
-        eduLocked = true; eduPrompt.textContent = `Dikkatle izle (${eduSeq.length} nota)...`; eduSub.textContent = 'Işıklar bitince aynı sırayla bas!';
-        const stepMs = kidsMode ? 820 : 680;
-        eduSeq.forEach((n, i) => {
-          eduTimers.push(setTimeout(() => {
-            const info = NOTE_MAP[n], el = keyEls[n];
-            if (info) playNoteSound(info.n, info.f);
-            if (el) { el.classList.add('hint-glow'); eduTimers.push(setTimeout(() => el.classList.remove('hint-glow'), 480)); }
-          }, 450 + i * stepMs));
-        });
-        eduTimers.push(setTimeout(() => { eduLocked = false; eduPrompt.textContent = 'Şimdi senin sıran! ✨'; }, 450 + eduSeq.length * stepMs));
       }
 
       function handleEduKeyPress(note) {
         if (eduLocked) return;
-        if (eduMode === 'notes' || eduMode === 'ear') {
+        if (eduMode !== 'memory') {
           if (NOTE_MAP[note].l === NOTE_MAP[eduTargetNote].l) {
             eduStars++; eduStreak++; updateEduStats();
-            stageEl.classList.add('good-flash'); setTimeout(() => stageEl.classList.remove('good-flash'), 350);
-            const praise = pickRandom(PRAISE_WORDS);
-            showPop(praise + ' 🌟', '#fde047'); playRewardFanfare(); speakTR(praise, 0.92, 1.15); spawnConfetti(16);
-            eduLocked = true; eduTimers.push(setTimeout(startEduRound, 1300));
+            showPop(pickRandom(PRAISE_WORDS) + ' 🌟');
+            eduLocked = true;
+            eduTimers.push(setTimeout(startEduRound, 1100));
           } else {
             eduStreak = 0; updateEduStats();
-            const targetIdx = ALL_NOTES.findIndex(x => x.n === eduTargetNote), pressedIdx = ALL_NOTES.findIndex(x => x.n === note);
-            const dir = pressedIdx < targetIdx ? 'Biraz daha sağa 👉' : 'Biraz daha sola 👈';
-            const retry = pickRandom(RETRY_WORDS);
-            eduSub.textContent = `${retry} ${dir}`; speakTR(retry, 0.92, 1.15);
-            const targetEl = keyEls[eduTargetNote]; if (targetEl) targetEl.classList.add('hint-glow');
+            eduSub.textContent = pickRandom(RETRY_WORDS);
+            if (keyEls[eduTargetNote]) keyEls[eduTargetNote].classList.add('hint-glow');
           }
-        } else if (eduMode === 'memory') {
-          const expected = eduSeq[eduUserIdx];
-          if (note === expected) {
-            eduUserIdx++; renderSeqDots();
+        } else {
+          if (note === eduSeq[eduUserIdx]) {
+            eduUserIdx++;
             if (eduUserIdx === eduSeq.length) {
               eduStars += eduSeq.length; eduStreak++; updateEduStats();
-              const praise = pickRandom(PRAISE_WORDS);
-              showPop(praise + ' 🎉', '#4ade80'); playRewardFanfare(); speakTR(praise, 0.92, 1.15); spawnConfetti(20);
-              eduLocked = true; if (!kidsMode || eduSeq.length < 4) eduSeq.push(randomEduNote());
-              eduTimers.push(setTimeout(() => { eduUserIdx = 0; renderSeqDots(); playMemorySequence(); }, 1300));
+              showPop(pickRandom(PRAISE_WORDS) + ' 🎉', '#4ade80');
+              if (eduSeq.length < 4) eduSeq.push(EDU_WHITE_POOL[Math.floor(Math.random() * EDU_WHITE_POOL.length)]);
+              eduLocked = true;
+              eduTimers.push(setTimeout(startEduRound, 1150));
             }
           } else {
             eduStreak = 0; updateEduStats();
-            const retry = pickRandom(RETRY_WORDS);
-            showPop(retry, kidsMode ? '#fbbf24' : '#f87171'); speakTR(retry, 0.92, 1.15);
-            stageEl.classList.add(kidsMode ? 'soft-warn' : 'miss-flash');
-            setTimeout(() => stageEl.classList.remove(kidsMode ? 'soft-warn' : 'miss-flash'), 280);
-            eduUserIdx = 0; renderSeqDots(); eduTimers.push(setTimeout(playMemorySequence, 1050));
+            showPop(pickRandom(RETRY_WORDS), '#fbbf24');
+            eduUserIdx = 0;
+            eduTimers.push(setTimeout(startEduRound, 950));
           }
         }
       }
 
-      function setEduMode(mode) {
-        eduMode = mode; eduSeq = [];
-        document.getElementById('edu-mode-notes').classList.toggle('active-pill', mode === 'notes');
-        document.getElementById('edu-mode-ear').classList.toggle('active-pill', mode === 'ear');
-        document.getElementById('edu-mode-memory').classList.toggle('active-pill', mode === 'memory');
-        startEduRound();
+      function switchTab(tab) {
+        currentTab = tab;
+        stopListening(); stopGame(false); clearEduTimers();
+        document.getElementById('tab-free').classList.toggle('active', tab === 'free');
+        document.getElementById('tab-game').classList.toggle('active', tab === 'game');
+        document.getElementById('tab-edu').classList.toggle('active', tab === 'edu');
+        document.getElementById('free-controls').classList.toggle('hidden', tab !== 'free');
+        document.getElementById('game-controls').classList.toggle('hidden', tab !== 'game');
+        document.getElementById('edu-controls').classList.toggle('hidden', tab !== 'edu');
+        eduPanel.classList.toggle('hidden', tab !== 'edu');
+        document.getElementById('stage-hint').classList.toggle('hidden', tab === 'edu');
+        if (tab === 'edu') startEduRound();
       }
 
-      document.getElementById('edu-mode-notes').addEventListener('click', () => setEduMode('notes'));
-      document.getElementById('edu-mode-ear').addEventListener('click', () => setEduMode('ear'));
-      document.getElementById('edu-mode-memory').addEventListener('click', () => setEduMode('memory'));
-      document.getElementById('edu-replay-btn').addEventListener('click', () => {
-        if (eduMode === 'memory') { if (eduLocked) return; eduUserIdx = 0; renderSeqDots(); playMemorySequence(); }
-        else if (eduMode === 'notes' && eduTargetNote) { const info = NOTE_MAP[eduTargetNote]; if (info) speakTR(`${info.colorName} ${info.picName}... ${info.l}!`, 0.9, 1.15); }
-        else if (eduTargetNote) { const info = NOTE_MAP[eduTargetNote]; if (info) playNoteSound(info.n, info.f); }
-      });
+      document.getElementById('tab-free').addEventListener('click', () => switchTab('free'));
+      document.getElementById('tab-game').addEventListener('click', () => switchTab('game'));
+      document.getElementById('tab-edu').addEventListener('click', () => switchTab('edu'));
 
       kidsModeBtn.addEventListener('click', () => {
         kidsMode = !kidsMode;
@@ -1125,49 +847,145 @@
         if (kidsMode) {
           oneOctave = true; showLabels = true; voiceEnabled = true;
           document.getElementById('octave-btn').textContent = '1 Oktav (Geniş)';
-          document.getElementById('toggle-labels').classList.add('active-pill');
-          document.getElementById('voice-toggle-btn').classList.add('active-pill');
           document.getElementById('speed-select').value = '0.45';
-          buildPiano(); switchTab('edu');
-          speakTR('5 yaş modu açıldı! Hadi birlikte oynayalım.', 0.88, 1.18);
+          buildPiano();
+          switchTab('edu');
+          speakTR('5 yaş modu açıldı! Hadi birlikte oynayalım.');
         } else {
-          buildPiano(); if (currentTab === 'edu') startEduRound();
+          buildPiano();
+          if (currentTab === 'edu') startEduRound();
         }
       });
 
-      document.getElementById('voice-toggle-btn').addEventListener('click', e => { voiceEnabled = !voiceEnabled; e.target.classList.toggle('active-pill', voiceEnabled); if (!voiceEnabled) stopSpeech(); });
-      document.getElementById('octave-btn').addEventListener('click', e => { stopListening(); stopGame(false); oneOctave = !oneOctave; e.target.textContent = oneOctave ? '1 Oktav (Geniş)' : '2 Oktav'; buildPiano(); });
+      document.getElementById('voice-toggle-btn').addEventListener('click', e => { voiceEnabled = !voiceEnabled; e.target.classList.toggle('active-pill', voiceEnabled); });
+      document.getElementById('octave-btn').addEventListener('click', e => { oneOctave = !oneOctave; e.target.textContent = oneOctave ? '1 Oktav (Geniş)' : '2 Oktav'; buildPiano(); });
       document.getElementById('toggle-labels').addEventListener('click', e => { showLabels = !showLabels; e.target.classList.toggle('active-pill', showLabels); buildPiano(); });
+
+      document.getElementById('edu-mode-notes').addEventListener('click', () => { eduMode = 'notes'; eduSeq = []; startEduRound(); });
+      document.getElementById('edu-mode-ear').addEventListener('click', () => { eduMode = 'ear'; eduSeq = []; startEduRound(); });
+      document.getElementById('edu-mode-memory').addEventListener('click', () => { eduMode = 'memory'; eduSeq = []; startEduRound(); });
+      document.getElementById('edu-replay-btn').addEventListener('click', startEduRound);
 
       const recBtn = document.getElementById('rec-btn'), playRecBtn = document.getElementById('play-rec-btn'), clearRecBtn = document.getElementById('clear-rec-btn');
       recBtn.addEventListener('click', () => {
         if (!isRecording) { isRecording = true; recNotes = []; recStart = performance.now(); recBtn.textContent = '⏹ Durdur'; recBtn.classList.add('danger'); }
-        else { isRecording = false; recBtn.textContent = '⏺ Kaydet'; recBtn.classList.remove('danger'); playRecBtn.disabled = recNotes.length === 0; clearRecBtn.disabled = recNotes.length === 0; }
+        else { isRecording = false; recBtn.textContent = '⏺ Kaydet'; recBtn.classList.remove('danger'); playRecBtn.disabled = !recNotes.length; clearRecBtn.disabled = !recNotes.length; }
       });
-      playRecBtn.addEventListener('click', () => { recNotes.forEach(item => { setTimeout(() => { pressNote(item.note); setTimeout(() => releaseNote(item.note), 240); }, item.t); }); });
+      playRecBtn.addEventListener('click', () => recNotes.forEach(item => setTimeout(() => { pressNote(item.note); setTimeout(() => releaseNote(item.note), 240); }, item.t)));
       clearRecBtn.addEventListener('click', () => { recNotes = []; playRecBtn.disabled = true; clearRecBtn.disabled = true; });
 
-      const listenBtn = document.getElementById('listen-btn');
-      function stopListening() { listenTimers.forEach(id => clearTimeout(id)); listenTimers = []; isListening = false; listenBtn.textContent = '🔊 Dinle'; listenBtn.classList.remove('danger'); Object.keys(keyEls).forEach(releaseNote); }
-
-      listenBtn.addEventListener('click', () => {
+      function stopListening() { listenTimers.forEach(id => clearTimeout(id)); listenTimers = []; isListening = false; document.getElementById('listen-btn').textContent = '🔊 Dinle'; }
+      document.getElementById('listen-btn').addEventListener('click', () => {
         if (isListening) { stopListening(); return; }
         stopGame(false); unlockAudio();
         const song = SONGS[document.getElementById('song-select').value];
         const beatMs = 760 / parseFloat(document.getElementById('speed-select').value);
-        ensureKeysFor(song);
-        isListening = true; listenBtn.textContent = '⏹ Durdur'; listenBtn.classList.add('danger');
+        isListening = true; document.getElementById('listen-btn').textContent = '⏹ Durdur';
         let maxT = 0;
         song.notes.forEach(([note, beat]) => {
           const t = beat * beatMs; if (t > maxT) maxT = t;
           listenTimers.push(setTimeout(() => {
             const info = NOTE_MAP[note]; if (!info) return;
             playNoteSound(info.n, info.f);
-            const el = keyEls[note]; if (el) { el.classList.add('active'); setTimeout(() => el.classList.remove('active'), Math.max(180, beatMs * 0.65)); }
+            if (keyEls[note]) { keyEls[note].classList.add('active'); setTimeout(() => keyEls[note].classList.remove('active'), 220); }
           }, t));
         });
-        listenTimers.push(setTimeout(stopListening, maxT + 700));
+        listenTimers.push(setTimeout(stopListening, maxT + 600));
       });
 
-      const tabFree = document.getElementById('tab-free'), tabGame = document.getElementById('tab-game'), tabEdu = document.getElementById('tab-edu');
-      const freeCtrl = document.getElementById('free-controls'), gameCtrl = document.getElementById('game-controls'), edu
+      function updateStats() {
+        document.getElementById('score-val').textContent = score;
+        document.getElementById('combo-val').textContent = 'x' + combo;
+        const total = hits + misses;
+        document.getElementById('acc-val').textContent = total ? Math.round((hits / total) * 100) + '%' : '100%';
+      }
+
+      function getNoteXPercent(note) {
+        const el = keyEls[note]; if (!el) return 50;
+        const pr = pianoEl.getBoundingClientRect(), kr = el.getBoundingClientRect();
+        return ((kr.left + kr.width / 2 - pr.left) / pr.width) * 100;
+      }
+
+      function startGame() {
+        stopListening(); stopGame(false); unlockAudio();
+        currentSongKey = document.getElementById('song-select').value;
+        const song = SONGS[currentSongKey], speed = parseFloat(document.getElementById('speed-select').value);
+        const travelMs = 2600 / speed, beatMs = 760 / speed;
+        score = 0; combo = 0; maxCombo = 0; hits = 0; misses = 0; updateStats();
+        document.getElementById('start-game-btn').classList.add('hidden');
+        document.getElementById('stop-game-btn').classList.remove('hidden');
+        activeNotes = song.notes.map(([note, beat]) => {
+          const info = NOTE_MAP[note], el = document.createElement('div');
+          el.className = 'note-ball';
+          el.innerHTML = `<span class="ball-pic">${info ? info.pic : '🎵'}</span><span>${info ? info.l : note}</span>`;
+          el.style.background = (info && info.c) || '#fff';
+          el.style.left = getNoteXPercent(note) + '%';
+          el.style.top = '-40px';
+          stageEl.appendChild(el);
+          return { note, startTime: beat * beatMs, travelMs, progress: -1, el, done: false };
+        });
+        gameStartTime = performance.now(); gameRunning = true; loop();
+      }
+
+      function loop() {
+        if (!gameRunning) return;
+        const now = performance.now() - gameStartTime, stageH = stageEl.clientHeight;
+        let remaining = 0;
+        activeNotes.forEach(item => {
+          if (item.done) return;
+          const p = (now - item.startTime) / item.travelMs; item.progress = p;
+          if (p >= 0 && p <= 1.15) item.el.style.top = (p * stageH) + 'px';
+          if (p > 1.15) { item.done = true; item.el.remove(); misses++; combo = 0; updateStats(); }
+          else remaining++;
+        });
+        if (!remaining) { stopGame(true); return; }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function checkHit(note) {
+        let best = null, bestP = -1;
+        activeNotes.forEach(item => { if (!item.done && item.note === note && item.progress >= 0 && item.progress <= 1.15 && item.progress > bestP) { best = item; bestP = item.progress; } });
+        if (best) {
+          best.done = true; best.el.remove(); hits++; combo++; if (combo > maxCombo) maxCombo = combo;
+          score += bestP >= 0.76 ? 100 * Math.min(combo, 5) : 50;
+          showPop(bestP >= 0.76 ? 'Mükemmel! ⭐' : 'İyi! ✨', '#4ade80');
+          updateStats();
+        }
+      }
+
+      function stopGame(finished) {
+        gameRunning = false; if (rafId) cancelAnimationFrame(rafId);
+        activeNotes.forEach(x => x.el.remove()); activeNotes = [];
+        document.getElementById('start-game-btn').classList.remove('hidden');
+        document.getElementById('stop-game-btn').classList.add('hidden');
+        if (finished) {
+          const total = hits + misses, acc = total ? Math.round((hits / total) * 100) : 0;
+          const list = JSON.parse(localStorage.getItem('piyano_scores') || '[]');
+          list.unshift({ song: SONGS[currentSongKey].title, score, acc, date: new Date().toLocaleDateString('tr-TR') });
+          localStorage.setItem('piyano_scores', JSON.stringify(list.slice(0, 30)));
+          document.getElementById('summary-title').textContent = SONGS[currentSongKey].title;
+          document.getElementById('summary-stats').innerHTML = `Puan: <strong>${score}</strong><br>İsabet: <strong>${acc}%</strong><br>Kombo: <strong>x${maxCombo}</strong>`;
+          document.getElementById('summary-modal').classList.add('open');
+        }
+      }
+
+      document.getElementById('start-game-btn').addEventListener('click', startGame);
+      document.getElementById('stop-game-btn').addEventListener('click', () => stopGame(false));
+      document.getElementById('close-summary-btn').addEventListener('click', () => document.getElementById('summary-modal').classList.remove('open'));
+
+      function renderScores() {
+        const list = JSON.parse(localStorage.getItem('piyano_scores') || '[]'), el = document.getElementById('scores-content');
+        el.innerHTML = list.length
+          ? `<table><thead><tr><th>Şarkı</th><th>Puan</th><th>İsabet</th><th>Tarih</th></tr></thead><tbody>${list.map(r => `<tr><td>${r.song}</td><td><strong>${r.score}</strong></td><td>${r.acc}%</td><td>${r.date}</td></tr>`).join('')}</tbody></table>`
+          : '<p style="color:var(--muted);font-size:13px;">Henüz kayıtlı skor yok.</p>';
+      }
+
+      document.getElementById('open-scores-btn').addEventListener('click', () => { renderScores(); document.getElementById('scores-modal').classList.add('open'); });
+      document.getElementById('close-scores-btn').addEventListener('click', () => document.getElementById('scores-modal').classList.remove('open'));
+      document.getElementById('clear-scores-btn').addEventListener('click', () => { localStorage.removeItem('piyano_scores'); renderScores(); });
+
+      buildPiano();
+    })();
+  </script>
+</body>
+</html>
