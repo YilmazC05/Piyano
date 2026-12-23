@@ -99,6 +99,7 @@
       background: rgba(0, 0, 0, 0.28);
       padding: 2px;
       border-radius: 8px;
+      flex-wrap: wrap;
     }
 
     .tab-btn {
@@ -115,6 +116,11 @@
     .tab-btn.active {
       background: var(--accent);
       color: #fff;
+    }
+
+    #tab-pro.active {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #0b1020;
     }
 
     .controls {
@@ -233,6 +239,86 @@
     .stage.hit-blue {
       background: radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.85) 0%, #0d0f20 90%) !important;
       box-shadow: inset 0 0 90px rgba(59, 130, 246, 0.8) !important;
+    }
+
+    /* --- PRO MOD ÖZEL STİLLERİ --- */
+    .stage.pro-mode {
+      background: radial-gradient(circle at 50% 100%, #1a1829 0%, #07070c 85%);
+    }
+    .pro-progress-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(255,255,255,0.12);
+      z-index: 20;
+    }
+    .pro-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #facc15, #38bdf8);
+      transition: width 0.08s linear;
+    }
+    .pro-time-badge {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(0,0,0,0.55);
+      padding: 2px 8px;
+      border-radius: 999px;
+      z-index: 20;
+      letter-spacing: 0.5px;
+    }
+    .pro-hit-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 3px;
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 0 12px rgba(255,255,255,0.8);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .pro-note-ball {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .pro-note-ball.white-note {
+      background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b);
+      color: #0b1020;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.9), 0 0 4px #fff;
+      border: 2px solid #fef9c3;
+    }
+    .pro-note-ball.black-note {
+      background: radial-gradient(circle at 35% 35%, #7dd3fc, #0284c7);
+      color: #041527;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.95), 0 0 4px #e0f2fe;
+      border: 2px solid #bae6fd;
+    }
+    .white-key.pro-hint {
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%) !important;
+      color: #0b1020 !important;
+      box-shadow: 0 0 16px rgba(250,204,21,0.85);
+    }
+    .black-key.pro-hint {
+      background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%) !important;
+      color: #fff !important;
+      box-shadow: 0 0 16px rgba(56,189,248,0.9);
     }
 
     .note-ball {
@@ -542,6 +628,7 @@
       <div class="tabs">
         <button class="tab-btn active" id="tab-free">Serbest</button>
         <button class="tab-btn" id="tab-game">Oyun Modu</button>
+        <button class="tab-btn" id="tab-pro">⚡ Pro Mod</button>
         <button class="tab-btn" id="tab-edu">Eğitim</button>
         <button class="tab-btn" id="tab-kid">⚽ Stadyum</button>
       </div>
@@ -657,6 +744,27 @@
       </div>
     </div>
 
+    <!-- YENİ: Pro Mod Kontrolleri -->
+    <div class="controls hidden" id="pro-controls">
+      <div class="row">
+        <select id="pro-song-select" aria-label="Pro Mod şarkı seçimi"></select>
+        <select id="pro-speed-select" aria-label="Pro Mod hız">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x Normal</option>
+          <option value="1.25">1.25x Hızlı</option>
+        </select>
+        <button id="pro-mode-learn" class="active-pill" title="Doğru tuşa basana kadar bekler">🎓 Öğrenme</button>
+        <button id="pro-mode-play" title="Gerçek zamanlı ritim ve kombo">🔥 Profesyonel</button>
+        <button class="primary" id="pro-start-btn">▶ Başlat</button>
+        <button class="danger hidden" id="pro-stop-btn">■ Bitir</button>
+      </div>
+      <div class="stats">
+        <div class="stat-box"><span>Puan</span><strong id="pro-score-val">0</strong></div>
+        <div class="stat-box"><span>Kombo</span><strong id="pro-combo-val">x1</strong></div>
+        <div class="stat-box"><span>Süre</span><strong id="pro-time-val">00:00</strong></div>
+      </div>
+    </div>
+
     <!-- Eğitim Modu Kontrolleri (Çocuklar İçin) -->
     <div class="controls hidden" id="edu-controls">
       <div class="row">
@@ -685,6 +793,13 @@
 
     <!-- Ortak Sahne -->
     <div class="stage" id="stage">
+      <!-- PRO MOD Üst İlerleme Çubuğu, Kalan Süre ve Vuruş Çizgisi -->
+      <div class="pro-progress-wrap hidden" id="pro-progress-wrap">
+        <div class="pro-progress-bar" id="pro-progress-bar"></div>
+      </div>
+      <div class="pro-time-badge hidden" id="pro-time-badge">00:00</div>
+      <div class="pro-hit-line hidden" id="pro-hit-line"></div>
+
       <div class="stage-hint" id="stage-hint">
         Gerçek piyano sesiyle serbest çalabilir, <strong>Oyun Modu</strong>'nda şarkı öğrenebilir veya <strong>Eğitim</strong>'de çocuk etkinliklerini oynayabilirsiniz.
       </div>
@@ -739,7 +854,7 @@
       document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
       // ---------------------------------------------------------
-      // 1. NOTA VERİLERİ & 16 TAM UZUNLUKTA ŞARKI
+      // 1. NOTA VERİLERİ & TÜM ŞARKILAR
       // ---------------------------------------------------------
       const ALL_NOTES = [
         { n: 'C4', l: 'Do', f: 261.63, b: false, c: '#ff6b6b', colorName: 'Kırmızı' },
@@ -873,10 +988,8 @@
         ]}
       };
 
-      // Daha Dün Annemizin, Twinkle Twinkle ile aynı ezgidir
       SONGS.daha_dun.notes = SONGS.twinkle.notes;
 
-      // Yeni şarkılar: "NOTA" veya "NOTA:süre" (vuruş)
       function mel(text) {
         let beat = 0;
         return text.trim().split(/\s+/).map(t => {
@@ -926,6 +1039,15 @@
         mountain: { title: 'Dağ Kralının Mağarası', notes: mel('A B C5 D5 E5 C5 E5:2 D#5 B D#5:2 D5 A# D5:2 A B C5 D5 E5 C5 E5 A5 G5 E5 C5 E5 G5:4') },
       });
 
+      // Pro Mod şarkı listesini doldur
+      const proSongSelect = document.getElementById('pro-song-select');
+      Object.entries(SONGS).forEach(([key, val]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = val.title;
+        proSongSelect.appendChild(opt);
+      });
+
       // ---------------------------------------------------------
       // 2. SES MOTORU (Tone.js Salamander + Web Audio API Fallback)
       // ---------------------------------------------------------
@@ -955,15 +1077,8 @@
         if (typeof Tone !== 'undefined' && Tone.Sampler) {
           pianoSampler = new Tone.Sampler({
             urls: {
-              C4: 'C4.mp3',
-              'D#4': 'Ds4.mp3',
-              'F#4': 'Fs4.mp3',
-              A4: 'A4.mp3',
-              C5: 'C5.mp3',
-              'D#5': 'Ds5.mp3',
-              'F#5': 'Fs5.mp3',
-              A5: 'A5.mp3',
-              C6: 'C6.mp3'
+              C4: 'C4.mp3', 'D#4': 'Ds4.mp3', 'F#4': 'Fs4.mp3', A4: 'A4.mp3',
+              C5: 'C5.mp3', 'D#5': 'Ds5.mp3', 'F#5': 'Fs5.mp3', A5: 'A5.mp3', C6: 'C6.mp3'
             },
             baseUrl: 'https://tonejs.github.io/audio/salamander/',
             onload: () => {
@@ -1062,7 +1177,6 @@
 
       // ---------------------------------------------------------
       // 3. GELİŞMİŞ TÜRKÇE SESLENDİRME MOTORU + SES SEÇİCİ
-      //    (Yelda/Enhanced/Premium/Natural/Neural öncelikli)
       // ---------------------------------------------------------
       let voiceEnabled = true;
       let availableVoices = [];
@@ -1095,8 +1209,6 @@
         if (!('speechSynthesis' in window) || !voiceSelect) return;
         const voices = window.speechSynthesis.getVoices() || [];
         if (!voices.length) return;
-
-        // Türkçe sesleri öne al, kalite puanına göre sırala
         const trVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('tr'));
         const list = (trVoices.length ? trVoices : voices)
           .slice()
@@ -1113,11 +1225,8 @@
           voiceSelect.appendChild(opt);
         });
 
-        if (prev && list.some(v => v.voiceURI === prev)) {
-          selectedVoiceURI = prev;
-        } else if (list.length > 0) {
-          selectedVoiceURI = list[0].voiceURI;
-        }
+        if (prev && list.some(v => v.voiceURI === prev)) selectedVoiceURI = prev;
+        else if (list.length > 0) selectedVoiceURI = list[0].voiceURI;
         voiceSelect.value = selectedVoiceURI;
       }
 
@@ -1140,7 +1249,6 @@
           utter.rate = rate;
           utter.pitch = pitch;
           utter.volume = 1.0;
-
           if (availableVoices.length > 0) {
             const chosen = availableVoices.find(v => v.voiceURI === selectedVoiceURI) || availableVoices[0];
             if (chosen) utter.voice = chosen;
@@ -1159,7 +1267,7 @@
         try {
           const ctx = getAudioCtx();
           const now = ctx.currentTime;
-          const notes = [523.25, 659.25, 783.99, 1046.50]; // Do-Mi-Sol-Do
+          const notes = [523.25, 659.25, 783.99, 1046.50];
           notes.forEach((freq, i) => {
             const osc = ctx.createOscillator();
             const gain = ctx.createGain();
@@ -1248,6 +1356,11 @@
             if (!item.done) item.el.style.left = getNoteXPercent(item.note) + '%';
           });
         }
+        if (proRunning) {
+          proNotes.forEach(item => {
+            if (!item.done) item.el.style.left = getNoteXPercent(item.note) + '%';
+          });
+        }
       }
 
       function ensureKeysFor(song) {
@@ -1273,7 +1386,6 @@
         pressNote(note);
       });
 
-      // Kaydırarak çalma yalnızca Serbest modda
       window.addEventListener('pointermove', e => {
         if (!pointers.has(e.pointerId) || !(currentTab === 'free' || (currentTab === 'kid' && kidAct === 0))) return;
         const note = noteAt(e);
@@ -1283,7 +1395,7 @@
         pointers.set(e.pointerId, note);
         if (note) {
           const voice = voiceEnabled;
-          voiceEnabled = false; // kaydırırken nota okuma
+          voiceEnabled = false;
           pressNote(note);
           voiceEnabled = voice;
         }
@@ -1297,20 +1409,24 @@
       );
 
       function clearHints() {
-        Object.values(keyEls).forEach(el => el.classList.remove('hint-glow'));
+        Object.values(keyEls).forEach(el => {
+          el.classList.remove('hint-glow');
+          el.classList.remove('pro-hint');
+        });
       }
 
       function pressNote(note) {
         const info = NOTE_MAP[note];
         if (!info) return;
         playNoteSound(info.n, info.f);
-        if (voiceEnabled && currentTab !== 'game' && currentTab !== 'kid') {
+        if (voiceEnabled && currentTab !== 'game' && currentTab !== 'kid' && currentTab !== 'pro') {
           speakTR(info.l.replace('#', ' diyez'), 0.94, 1.15);
         }
         const el = keyEls[note];
         if (el) el.classList.add('active');
         if (isRecording) recNotes.push({ note, t: performance.now() - recStart });
         if (gameRunning) checkHit(note);
+        if (proRunning) checkProHit(note);
         if (currentTab === 'edu') handleEduKeyPress(note);
         if (currentTab === 'kid') kidKey(note);
       }
@@ -1452,21 +1568,16 @@
 
         if (eduMode === 'notes' || eduMode === 'ear') {
           if (NOTE_MAP[note].l === NOTE_MAP[eduTargetNote].l) {
-            eduStars++;
-            eduStreak++;
-            updateEduStats();
+            eduStars++; eduStreak++; updateEduStats();
             stageEl.classList.add('good-flash');
             setTimeout(() => stageEl.classList.remove('good-flash'), 350);
             const praise = pickRandom(PRAISE_WORDS);
             showPop(praise + ' 🌟', '#fde047');
-            playRewardFanfare();
-            speakTR(praise, 0.94, 1.15);
-            spawnConfetti(16);
+            playRewardFanfare(); speakTR(praise, 0.94, 1.15); spawnConfetti(16);
             eduLocked = true;
             eduTimers.push(setTimeout(startEduRound, 1250));
           } else {
-            eduStreak = 0;
-            updateEduStats();
+            eduStreak = 0; updateEduStats();
             const targetIdx = ALL_NOTES.findIndex(x => x.n === eduTargetNote);
             const pressedIdx = ALL_NOTES.findIndex(x => x.n === note);
             const dir = pressedIdx < targetIdx ? 'Biraz daha sağa 👉' : 'Biraz daha sola 👈';
@@ -1479,43 +1590,32 @@
         } else if (eduMode === 'memory') {
           const expected = eduSeq[eduUserIdx];
           if (note === expected) {
-            eduUserIdx++;
-            renderSeqDots();
+            eduUserIdx++; renderSeqDots();
             if (eduUserIdx === eduSeq.length) {
-              eduStars += eduSeq.length;
-              eduStreak++;
-              updateEduStats();
+              eduStars += eduSeq.length; eduStreak++; updateEduStats();
               const praise = pickRandom(PRAISE_WORDS);
               showPop(praise + ' 🎉', '#4ade80');
-              playRewardFanfare();
-              speakTR(praise, 0.94, 1.15);
-              spawnConfetti(20);
+              playRewardFanfare(); speakTR(praise, 0.94, 1.15); spawnConfetti(20);
               eduLocked = true;
               eduSeq.push(randomEduNote());
               eduTimers.push(setTimeout(() => {
-                eduUserIdx = 0;
-                renderSeqDots();
-                playMemorySequence();
+                eduUserIdx = 0; renderSeqDots(); playMemorySequence();
               }, 1250));
             }
           } else {
-            eduStreak = 0;
-            updateEduStats();
+            eduStreak = 0; updateEduStats();
             const retry = pickRandom(RETRY_WORDS);
-            showPop(retry, '#f87171');
-            speakTR(retry, 0.94, 1.15);
+            showPop(retry, '#f87171'); speakTR(retry, 0.94, 1.15);
             stageEl.classList.add('miss-flash');
             setTimeout(() => stageEl.classList.remove('miss-flash'), 280);
-            eduUserIdx = 0;
-            renderSeqDots();
+            eduUserIdx = 0; renderSeqDots();
             eduTimers.push(setTimeout(playMemorySequence, 1050));
           }
         }
       }
 
       function setEduMode(mode) {
-        eduMode = mode;
-        eduSeq = [];
+        eduMode = mode; eduSeq = [];
         document.getElementById('edu-mode-notes').classList.toggle('active-pill', mode === 'notes');
         document.getElementById('edu-mode-ear').classList.toggle('active-pill', mode === 'ear');
         document.getElementById('edu-mode-memory').classList.toggle('active-pill', mode === 'memory');
@@ -1527,10 +1627,8 @@
       document.getElementById('edu-mode-memory').addEventListener('click', () => setEduMode('memory'));
       document.getElementById('edu-replay-btn').addEventListener('click', () => {
         if (eduMode === 'memory') {
-          if (eduLocked) return; // dizi çalarken tekrar başlatma
-          eduUserIdx = 0;
-          renderSeqDots();
-          playMemorySequence();
+          if (eduLocked) return;
+          eduUserIdx = 0; renderSeqDots(); playMemorySequence();
         } else if (eduMode === 'notes' && eduTargetNote) {
           const info = NOTE_MAP[eduTargetNote];
           if (info) speakTR(`${info.colorName}... ${info.l}!`, 0.94, 1.15);
@@ -1550,8 +1648,7 @@
       });
 
       document.getElementById('octave-btn').addEventListener('click', e => {
-        stopListening();
-        stopGame(false);
+        stopListening(); stopGame(false); stopPro(false);
         oneOctave = !oneOctave;
         e.target.textContent = oneOctave ? '1 Oktav (Geniş)' : '2 Oktav';
         buildPiano();
@@ -1600,12 +1697,11 @@
 
       listenBtn.addEventListener('click', () => {
         if (isListening) { stopListening(); return; }
-        stopGame(false);
-        unlockAudio();
+        stopGame(false); stopPro(false); unlockAudio();
         const songKey = document.getElementById('song-select').value;
         const song = SONGS[songKey];
         const speed = parseFloat(document.getElementById('speed-select').value);
-        const beatMs = 760 / speed; // oyunla aynı tempo
+        const beatMs = 760 / speed;
         ensureKeysFor(song);
 
         isListening = true;
@@ -1632,10 +1728,12 @@
 
       const tabFree = document.getElementById('tab-free');
       const tabGame = document.getElementById('tab-game');
-      const tabEdu = document.getElementById('tab-edu');
+      const tabPro  = document.getElementById('tab-pro');
+      const tabEdu  = document.getElementById('tab-edu');
       const freeCtrl = document.getElementById('free-controls');
       const gameCtrl = document.getElementById('game-controls');
-      const eduCtrl = document.getElementById('edu-controls');
+      const proCtrl  = document.getElementById('pro-controls');
+      const eduCtrl  = document.getElementById('edu-controls');
       const stageHint = document.getElementById('stage-hint');
 
       function switchTab(tab) {
@@ -1643,16 +1741,24 @@
         stopListening();
         stopSpeech();
         stopGame(false);
+        stopPro(false);
         clearEduTimers();
         kidTab(tab === 'kid');
 
         tabFree.classList.toggle('active', tab === 'free');
         tabGame.classList.toggle('active', tab === 'game');
-        tabEdu.classList.toggle('active', tab === 'edu');
+        tabPro.classList.toggle('active',  tab === 'pro');
+        tabEdu.classList.toggle('active',  tab === 'edu');
 
         freeCtrl.classList.toggle('hidden', tab !== 'free');
         gameCtrl.classList.toggle('hidden', tab !== 'game');
-        eduCtrl.classList.toggle('hidden', tab !== 'edu');
+        proCtrl.classList.toggle('hidden',  tab !== 'pro');
+        eduCtrl.classList.toggle('hidden',  tab !== 'edu');
+
+        stageEl.classList.toggle('pro-mode', tab === 'pro');
+        document.getElementById('pro-progress-wrap').classList.toggle('hidden', tab !== 'pro');
+        document.getElementById('pro-time-badge').classList.toggle('hidden', tab !== 'pro');
+        document.getElementById('pro-hit-line').classList.toggle('hidden', tab !== 'pro');
 
         eduPanel.classList.toggle('hidden', tab !== 'edu');
         stageHint.classList.toggle('hidden', tab === 'edu' || tab === 'kid');
@@ -1661,6 +1767,8 @@
           stageHint.innerHTML = 'Gerçek piyano sesiyle serbest çalabilir, kayıt alabilir veya diğer sekmelere geçebilirsiniz.';
         } else if (tab === 'game') {
           stageHint.innerHTML = 'Şarkıyı seçip <strong>🔊 Dinle</strong> ile tamamını dinleyebilir veya <strong>▶ Başlat</strong> ile oynayabilirsiniz.';
+        } else if (tab === 'pro') {
+          stageHint.innerHTML = '<strong>Beyaz Tuş = Sarı</strong>, <strong>Siyah Tuş = Mavi</strong> yuvarlak!<br>Mod seçip <strong>▶ Başlat</strong> ile hemen çalmaya başla.';
         } else if (tab === 'edu') {
           startEduRound();
         }
@@ -1668,10 +1776,11 @@
 
       tabFree.addEventListener('click', () => switchTab('free'));
       tabGame.addEventListener('click', () => switchTab('game'));
-      tabEdu.addEventListener('click', () => switchTab('edu'));
+      tabPro.addEventListener('click',  () => switchTab('pro'));
+      tabEdu.addEventListener('click',  () => switchTab('edu'));
 
       // ---------------------------------------------------------
-      // 7. OYUN MODU (Çizgisiz, Yere Yakınlık Bazlı Vuruş)
+      // 7. MEVCUT OYUN MODU (DOKUNULMADI)
       // ---------------------------------------------------------
       function updateStats() {
         document.getElementById('score-val').textContent = score;
@@ -1689,9 +1798,7 @@
       }
 
       function startGame() {
-        stopListening();
-        stopGame(false);
-        unlockAudio();
+        stopListening(); stopGame(false); unlockAudio();
         currentSongKey = document.getElementById('song-select').value;
         const song = SONGS[currentSongKey];
         const speed = parseFloat(document.getElementById('speed-select').value);
@@ -1745,7 +1852,6 @@
           }
         });
 
-        // En yakın top aşağı indikçe arka plan kızarır
         const near = Math.min(1, Math.max(0, ...activeNotes.filter(i => !i.done).map(i => i.progress)));
         const red = near < 0.35 ? 0 : (near - 0.35) / 0.65;
         stageEl.style.background = `radial-gradient(circle at 50% 100%, rgba(239, 68, 68, ${(red * 0.8).toFixed(2)}) 0%, #0d0f20 85%)`;
@@ -1813,11 +1919,202 @@
         document.getElementById('summary-modal').classList.remove('open');
       });
 
+      // ---------------------------------------------------------
+      // 7.5 YENİ: ⚡ PRO MOD MOTORU
+      //  - Beyaz tuş = Sarı yuvarlak, Siyah tuş = Mavi yuvarlak
+      //  - Mükemmel / Erken / Kayıp zamanlama geri bildirimi
+      //  - Öğrenme (beklemeli) / Profesyonel (gerçek zamanlı) mod
+      //  - Üstte ilerleme çubuğu ve canlı kalan süre sayacı
+      // ---------------------------------------------------------
+      let proRunning = false;
+      let proMode = 'learn'; // 'learn' | 'play'
+      let proRafId = null;
+      let proNotes = [];
+      let proElapsed = 0;
+      let proLastTs = 0;
+      let proTotalMs = 0;
+      let proScore = 0, proCombo = 1, proPerfect = 0, proEarly = 0, proMiss = 0, proMaxCombo = 1;
+      let proSongKey = 'daha_dun';
+
+      const proBar = document.getElementById('pro-progress-bar');
+      const proTimeBadge = document.getElementById('pro-time-badge');
+      const proScoreEl = document.getElementById('pro-score-val');
+      const proComboEl = document.getElementById('pro-combo-val');
+      const proTimeEl  = document.getElementById('pro-time-val');
+
+      function fmtTime(ms) {
+        const s = Math.max(0, Math.ceil(ms / 1000));
+        return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      }
+
+      function updateProUI() {
+        proScoreEl.textContent = proScore;
+        proComboEl.textContent = 'x' + proCombo;
+        const remain = Math.max(0, proTotalMs - proElapsed);
+        proTimeEl.textContent = fmtTime(remain);
+        proTimeBadge.textContent = fmtTime(remain);
+        const pct = proTotalMs > 0 ? Math.min(100, (proElapsed / proTotalMs) * 100) : 0;
+        proBar.style.width = pct.toFixed(1) + '%';
+      }
+
+      function setProMode(mode) {
+        proMode = mode;
+        document.getElementById('pro-mode-learn').classList.toggle('active-pill', mode === 'learn');
+        document.getElementById('pro-mode-play').classList.toggle('active-pill', mode === 'play');
+      }
+      document.getElementById('pro-mode-learn').addEventListener('click', () => setProMode('learn'));
+      document.getElementById('pro-mode-play').addEventListener('click',  () => setProMode('play'));
+
+      function startPro() {
+        stopListening(); stopGame(false); stopPro(false); unlockAudio();
+        proSongKey = proSongSelect.value;
+        const song = SONGS[proSongKey];
+        const speed = parseFloat(document.getElementById('pro-speed-select').value);
+        const beatMs = 700 / speed;
+        const travelMs = 2200 / speed;
+        ensureKeysFor(song);
+
+        proScore = 0; proCombo = 1; proMaxCombo = 1; proPerfect = 0; proEarly = 0; proMiss = 0;
+        proElapsed = 0;
+        stageHint.classList.add('hidden');
+        document.getElementById('pro-start-btn').classList.add('hidden');
+        document.getElementById('pro-stop-btn').classList.remove('hidden');
+
+        let maxStart = 0;
+        proNotes = song.notes.map(([note, beat]) => {
+          const info = NOTE_MAP[note];
+          const isBlack = info && info.b;
+          const el = document.createElement('div');
+          el.className = 'pro-note-ball ' + (isBlack ? 'black-note' : 'white-note');
+          el.textContent = info ? info.l : note;
+          el.style.left = getNoteXPercent(note) + '%';
+          el.style.top = '-40px';
+          stageEl.appendChild(el);
+          const startTime = beat * beatMs;
+          if (startTime > maxStart) maxStart = startTime;
+          return { note, startTime, travelMs, progress: -1, el, done: false };
+        });
+
+        proTotalMs = maxStart + travelMs;
+        proLastTs = performance.now();
+        proRunning = true;
+        updateProUI();
+        proLoop();
+      }
+
+      function proLoop() {
+        if (!proRunning) return;
+        const ts = performance.now();
+        const dt = Math.min(50, ts - proLastTs);
+        proLastTs = ts;
+
+        const stageH = stageEl.clientHeight;
+        const hitY = stageH - 16;
+
+        // Öğrenme modunda çizgiye ulaşmış ve henüz basılmamış bir nota varsa zamanı durdur
+        let waitingNote = null;
+        if (proMode === 'learn') {
+          for (const item of proNotes) {
+            if (!item.done && item.progress >= 0.96) {
+              waitingNote = item;
+              break;
+            }
+          }
+        }
+
+        if (!waitingNote) proElapsed += dt;
+
+        // Klavye ışıklarını güncelle
+        clearHints();
+        if (waitingNote && keyEls[waitingNote.note]) {
+          keyEls[waitingNote.note].classList.add('pro-hint');
+        } else {
+          const next = proNotes.find(i => !i.done && i.progress >= 0.55);
+          if (next && keyEls[next.note]) keyEls[next.note].classList.add('pro-hint');
+        }
+
+        let remaining = 0;
+        proNotes.forEach(item => {
+          if (item.done) return;
+          const p = (proElapsed - item.startTime) / item.travelMs;
+          item.progress = p;
+          if (p >= -0.05 && p <= 1.12) {
+            item.el.style.top = (p * hitY) + 'px';
+          }
+          if (proMode === 'play' && p > 1.12) {
+            item.done = true; item.el.remove();
+            proMiss++; proCombo = 1;
+            stageEl.classList.add('miss-flash');
+            setTimeout(() => stageEl.classList.remove('miss-flash'), 220);
+            showPop('KAYIP!', '#f87171');
+          } else {
+            remaining++;
+          }
+        });
+
+        updateProUI();
+        if (remaining === 0) { stopPro(true); return; }
+        proRafId = requestAnimationFrame(proLoop);
+      }
+
+      function checkProHit(note) {
+        let best = null, bestDist = Infinity;
+        proNotes.forEach(item => {
+          if (!item.done && item.note === note && item.progress >= 0.35 && item.progress <= 1.12) {
+            const d = Math.abs(1 - item.progress);
+            if (d < bestDist) { best = item; bestDist = d; }
+          }
+        });
+
+        if (best) {
+          best.done = true; best.el.remove();
+          if (best.progress >= 0.80) {
+            proPerfect++;
+            proCombo = Math.min(8, proCombo + 1);
+            if (proCombo > proMaxCombo) proMaxCombo = proCombo;
+            proScore += 100 * proCombo;
+            showPop('MÜKEMMEL! ⭐', '#fde047');
+          } else {
+            proEarly++;
+            proScore += 50 * proCombo;
+            showPop('ERKEN!', '#38bdf8');
+          }
+          updateProUI();
+        }
+      }
+
+      function stopPro(finished) {
+        proRunning = false;
+        if (proRafId) cancelAnimationFrame(proRafId);
+        proNotes.forEach(x => x.el.remove());
+        proNotes = [];
+        clearHints();
+        document.getElementById('pro-start-btn').classList.remove('hidden');
+        document.getElementById('pro-stop-btn').classList.add('hidden');
+        if (finished) {
+          const total = proPerfect + proEarly + proMiss;
+          const acc = total ? Math.round(((proPerfect + proEarly * 0.7) / total) * 100) : 0;
+          const stars = acc >= 85 ? '⭐⭐⭐' : acc >= 55 ? '⭐⭐' : '⭐';
+          const songTitle = SONGS[proSongKey].title;
+          const list = JSON.parse(localStorage.getItem('piyano_scores') || '[]');
+          list.unshift({ song: songTitle + ' (Pro)', speed: proMode === 'learn' ? 'Öğrenme' : 'Profesyonel', score: proScore, acc, date: new Date().toLocaleDateString('tr-TR') });
+          localStorage.setItem('piyano_scores', JSON.stringify(list.slice(0, 30)));
+          document.getElementById('summary-title').textContent = songTitle + ' (Pro)';
+          document.getElementById('summary-stars').textContent = stars;
+          document.getElementById('summary-stats').innerHTML =
+            `Puan: <strong>${proScore}</strong><br>İsabet: <strong>${acc}%</strong><br>Mükemmel: <strong>${proPerfect}</strong> • Erken: <strong>${proEarly}</strong> • Kayıp: <strong>${proMiss}</strong><br>Maks Kombo: <strong>x${proMaxCombo}</strong>`;
+          document.getElementById('summary-modal').classList.add('open');
+        }
+      }
+
+      document.getElementById('pro-start-btn').addEventListener('click', startPro);
+      document.getElementById('pro-stop-btn').addEventListener('click', () => stopPro(false));
+
       function renderScores() {
         const list = JSON.parse(localStorage.getItem('piyano_scores') || '[]');
         const el = document.getElementById('scores-content');
         if (!list.length) { el.innerHTML = '<p style="color:var(--muted);font-size:13px;">Henüz kayıtlı skor yok.</p>'; return; }
-        el.innerHTML = `<table><thead><tr><th>Şarkı</th><th>Hız</th><th>Puan</th><th>İsabet</th><th>Tarih</th></tr></thead><tbody>` +
+        el.innerHTML = `<table><thead><tr><th>Şarkı</th><th>Mod/Hız</th><th>Puan</th><th>İsabet</th><th>Tarih</th></tr></thead><tbody>` +
           list.map(r => `<tr><td>${r.song}</td><td>${r.speed}</td><td><strong>${r.score}</strong></td><td>${r.acc}%</td><td>${r.date}</td></tr>`).join('') +
           `</tbody></table>`;
       }
@@ -1833,14 +2130,16 @@
       });
 
       window.addEventListener('resize', () => {
-        if (!gameRunning) return;
-        activeNotes.forEach(item => {
-          if (!item.done) item.el.style.left = getNoteXPercent(item.note) + '%';
-        });
+        if (gameRunning) {
+          activeNotes.forEach(item => { if (!item.done) item.el.style.left = getNoteXPercent(item.note) + '%'; });
+        }
+        if (proRunning) {
+          proNotes.forEach(item => { if (!item.done) item.el.style.left = getNoteXPercent(item.note) + '%'; });
+        }
       });
 
       // ---------------------------------------------------------
-      // STADYUM (5 yaş: önce duy, sonra bul, sonra adlandır)
+      // STADYUM (DOKUNULMADI)
       // ---------------------------------------------------------
       const $ = id => document.getElementById(id);
       const kidBtns = [...document.querySelectorAll('[data-act]')];
@@ -1993,7 +2292,6 @@
         if (kidAct === 3 && !kidBusy) {
           kidJudge(NOTE_MAP[note].l === 'Do' ? 'do' : 'x');
         } else if (kidAct === 0 && !kidBusy) {
-          // Hem kalın hem ince bölgeyi keşfedince gol sayılır
           const i = ALL_NOTES.findIndex(x => x.n === note);
           if (i < 8) kidAnswer.add('low');
           if (i > 16) kidAnswer.add('high');
@@ -2020,7 +2318,7 @@
       });
 
       // ---------------------------------------------------------
-      // 8. GÜVENLİ BAŞLATMA (Klavye Her Zaman İlk Olarak Çizilir)
+      // 8. GÜVENLİ BAŞLATMA
       // ---------------------------------------------------------
       try {
         buildPiano();
