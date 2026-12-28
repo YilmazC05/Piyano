@@ -331,4 +331,111 @@ document.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>startKid(+b.dat
 for(const s of songs.values()){if(s.type!=='legacy')continue;let op=el('option',s.title);op.value=s.id;$('game-song').append(op)}$('game-song').value='daha_dun';
 try{changeTab('free');renderLibrary();loadImports()}catch(e){console.error(e);center.hidden=false;center.textContent='Başlatma hatası: '+e.message}
 </script>
+
+<style>
+*{touch-action:manipulation}
+.piano,.piano *,canvas{touch-action:none!important}
+body{-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+input{-webkit-user-select:text;user-select:text}
+@supports (-webkit-touch-callout:none){select,input{font-size:16px!important}}
+.cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
+.song{flex-wrap:wrap}
+.song .art{width:64px;height:64px;font-size:30px}
+.song .info{cursor:pointer;min-width:140px}
+.song .stars{color:#ffca76;letter-spacing:2px}
+.song .acts{display:flex;gap:6px;flex-wrap:wrap}
+.song .acts button{border-radius:20px;font-weight:700}
+.song .learn{background:#68e0c3;color:#082820}
+.song .play{background:#ffca76;color:#362100}
+</style>
+<script>
+for (const t of ['gesturestart','gesturechange'])
+  document.addEventListener(t, e => e.preventDefault(), {passive:false});
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
+
+// Büyük tuşlar: Normal ve Zor seviyede notalar iki oktava taşınır
+const eskiChart = makeChart;
+makeChart = (s, level, track) => {
+  const ns = eskiChart(s, level, track);
+  if (level === 'extreme') return ns;
+  const seen = new Set(), out = [], last = {};
+  for (const n of ns) {
+    let m = n.midi;
+    while (m < 60) m += 12;
+    while (m > 83) m -= 12;
+    const key = m + ':' + Math.round(n.time * 50);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const x = {...n, midi: m}, p = last[m];
+    if (p && p.time + p.duration > x.time) p.duration = Math.max(.025, x.time - p.time - .015);
+    last[m] = x; out.push(x);
+  }
+  return out;
+};
+
+// Görsel kütüphane
+const KAT = {
+  tekerleme: ['Tekerleme','🧸','#e0703a', 'twinkle mini_mini daha_dun kardes_yakup mary london ali_baba ay_isigi ninni hot_cross row_boat skip_lou old_man lightly aunt_rhody avignon alouette happy_bday'],
+  klasik: ['Klasik','🎼','#6b5bd6', 'neseye_ovgu fur_elise turk_marsi minuet kleine danube tell morning swan canon largo mountain cancan'],
+  noel: ['Noel','🎄','#2e8b57', 'jingle merry silent joy deck'],
+  folklor: ['Folklor','🪕','#b8485a', ''],
+  midi: ['MIDI dosyalarım','🎧','#2f7fa8', ''],
+  egzersiz: ['Egzersiz','⚡','#c0392b', '']
+};
+const katBul = s => s.type === 'import' ? 'midi' : s.type === 'demo' ? 'egzersiz' :
+  Object.keys(KAT).find(k => KAT[k][3].split(' ').includes(s.id)) || 'folklor';
+const ZOR = {normal:'Normal', hard:'Zor', extreme:'Aşırı'};
+const zorBul = s => s.notes.length > 150 ? 'extreme' :
+  s.notes.length > 40 || s.notes.some(n => black(n.midi)) ? 'hard' : 'normal';
+
+$('filter').replaceChildren();
+for (const [v,t] of [['all','Tüm kategoriler'], ...Object.entries(KAT).map(([k,a]) => [k,a[0]])]) {
+  const o = el('option', t); o.value = v; $('filter').append(o);
+}
+const zorSec = el('select');
+for (const [v,t] of [['all','Tüm zorluklar'], ...Object.entries(ZOR)]) {
+  const o = el('option', t); o.value = v; zorSec.append(o);
+}
+$('filter').before(zorSec);
+
+renderLibrary = function () {
+  stopPreview();
+  const q = $('search').value.toLocaleLowerCase('tr'), box = $('cards');
+  const scores = storageGet('piyano_scores', []);
+  box.replaceChildren();
+  for (const s of [...songs.values()].sort((a,b) => a.title.localeCompare(b.title,'tr'))) {
+    const k = katBul(s), z = zorBul(s);
+    if ($('filter').value !== 'all' && $('filter').value !== k) continue;
+    if (zorSec.value !== 'all' && zorSec.value !== z) continue;
+    if (!s.title.toLocaleLowerCase('tr').includes(q)) continue;
+    const best = Math.max(0, ...(Array.isArray(scores) ? scores : []).filter(x => x.song === s.title + ' (Pro)').map(x => x.acc));
+    const stars = best >= 90 ? 5 : Math.floor(best / 20);
+    const card = el('article', null, 'song'), art = el('div', KAT[k][1], 'art'),
+      info = el('div', null, 'info'), acts = el('div', null, 'acts');
+    art.style.background = KAT[k][2];
+    info.append(el('strong', s.title), el('small', ZOR[z] + ' · ' + clock(duration(s.notes))),
+      el('small', '★'.repeat(stars) + '☆'.repeat(5 - stars), 'stars'));
+    info.onclick = () => openSong(s);
+    const level = () => zorSec.value === 'all' ? z : zorSec.value;
+    const listen = el('button', '🔊 Dinle');
+    listen.onclick = () => {
+      const same = listen.id === 'preview' && previewTimers.length;
+      stopPreview();
+      if (same) return;
+      const old = $('preview'); if (old) old.id = '';
+      listen.id = 'preview';
+      preview(makeChart(s, level(), 'all'), 1, listen);
+    };
+    const learn = el('button', '🎓 Öğrenmek', 'learn'), play = el('button', '▶ Oyun', 'play');
+    learn.onclick = () => startPro(s, level(), 1, 'learn', 'all');
+    play.onclick = () => startPro(s, level(), 1, 'play', 'all');
+    acts.append(listen, learn, play);
+    card.append(art, info, acts);
+    box.append(card);
+  }
+  if (!box.children.length) box.append(el('p', 'Eser bulunamadı.', 'muted'));
+};
+$('search').oninput = $('filter').onchange = zorSec.onchange = () => renderLibrary();
+renderLibrary();
+</script>
 </body></html>
