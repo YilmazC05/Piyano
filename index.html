@@ -640,5 +640,28 @@ document.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>startKid(+b.dat
 for(const s of songs.values()){if(s.type!=='legacy')continue;let op=el('option',s.title);op.value=s.id;$('game-song').append(op)}$('game-song').value='daha_dun';
 try{changeTab('free');buildMenus();renderLibrary();loadImports()}catch(e){console.error(e);center.hidden=false;center.textContent='Başlatma hatası: '+e.message}
 </script>
+  <script>
+(() => {
+  if (typeof songs !== 'undefined' && songs instanceof Map) {
+    for (const s of songs.values()) {
+      if (!Array.isArray(s.notes)) continue;
+      for (let i = 0; i < s.notes.length; i++) {
+        const n = s.notes[i];
+        const next = s.notes[i + 1];
+        const gap = next ? Math.max(0.08, next.time - n.time - 0.03) : 0.35;
+        const minDur = Math.min(0.24, gap);
+        if (n.duration < minDur) n.duration = minDur;
+      }
+    }
+  }
+  if (typeof playVoice === 'function') {
+    const _playVoice = playVoice;
+    playVoice = function(midi, velocity = 0.75, len = null, delay = 0, inst) {
+      const adjLen = len == null ? null : Math.max(0.24, len + 0.14);
+      return _playVoice(midi, velocity, adjLen, delay, inst);
+    };
+  }
+})();
+</script>
 </body>
 </html>
