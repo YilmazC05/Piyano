@@ -101,7 +101,6 @@ const more=[
 ['largo','Yeni Dünya (Largo)','E:1.5 G:.5 G:2 E:1.5 D:.5 C:2 D E G E D:4 E:1.5 G:.5 G:2 E:1.5 D:.5 C:2 D E D:1.5 C:.5 C:4'],
 ['mountain','Dağ Kralının Mağarası','A B C5 D5 E5 C5 E5:2 D#5 B D#5:2 D5 A# D5:2 A B C5 D5 E5 C5 E5 A5 G5 E5 C5 E5 G5:4']
 ];more.forEach(([id,t,s])=>addLegacy(id,t,mel(s)));
-// Original, non-song technical stress exercise: independent interval, chord and hold drills.
 function exercise(){const a=[];for(let bar=0;bar<64;bar++){let t=bar*2.35,root=48+[0,3,5,7,2,9,4,0][bar%8];for(let j=0;j<4;j++){let m=root+12+[0,7,2,9,4,11,5,2][(bar*3+j)%8];a.push({midi:m,time:t+j*.46,duration:j===3?.85:.19,velocity:.65+.08*(j%3),track:0});if(bar>=8&&j%2===0)a.push({midi:root,time:t+j*.46,duration:.72,velocity:.55,track:1});if(bar>=24&&j===0)a.push({midi:root+7,time:t,duration:1.55,velocity:.6,track:1});if(bar>=40&&j===2)a.push({midi:m+12,time:t+j*.46,duration:.32,velocity:.65,track:0})}}return a}
 songs.set('exercise',{id:'exercise',title:'Akor & Ritim Egzersizi',type:'demo',notes:exercise()});
 function gameChart(s){return s.notes.map(n=>({...n,time:n.time*760/700,duration:n.duration*760/700}))}
@@ -110,7 +109,6 @@ function clock(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).pa
 function storageGet(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
 function storageSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 let toastTimer;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
-// Standard MIDI File 0/1, global tempo map, running status, note-on/off and channel selection.
 function parseMidi(buffer){
  const a=new Uint8Array(buffer),dv=new DataView(buffer);let p=0;const fail=m=>{throw Error(m)};
  function need(n,end=a.length){if(p+n>end)fail('Eksik veya bozuk MIDI dosyası.')}
@@ -143,26 +141,23 @@ function parseMidi(buffer){
  const notes=raw.map(n=>({midi:n.midi,time:seconds(n.tick),duration:Math.max(.035,seconds(n.end)-seconds(n.tick)),velocity:n.velocity,track:n.track,channel:n.channel})).sort((a,b)=>a.time-b.time||a.midi-b.midi);
  if(duration(notes)>3600)fail('Bir saatten uzun eserler desteklenmiyor.');return {notes,trackInfo,format};
 }
-// IndexedDB stores imported tracks locally; no external upload.
 let dbPromise;function db(){if(!dbPromise)dbPromise=new Promise((res,rej)=>{const r=indexedDB.open('piyano-pro-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbPromise}
 async function dbAction(mode,fn){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction('songs',mode),r=fn(tx.objectStore('songs'));tx.oncomplete=()=>res(r.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
 async function loadImports(){try{const list=await dbAction('readonly',s=>s.getAll());for(const x of list)songs.set(x.id,x);renderLibrary()}catch{}}
 $('midi').onchange=async e=>{for(const file of e.target.files){try{if(file.size>15*1024*1024)throw Error('Dosya 15 MB sınırını aşıyor.');const parsed=parseMidi(await file.arrayBuffer());const id='import-'+(crypto.randomUUID?.()||Date.now()+Math.random());const song={id,title:file.name.replace(/\.midi?$/i,''),type:'import',...parsed};songs.set(id,song);try{await dbAction('readwrite',s=>s.put(song));toast(song.title+' eklendi.')}catch{toast('Eser eklendi; bu oturumdan sonra saklanamayabilir.')} }catch(err){toast(file.name+': '+err.message)}}e.target.value='';renderLibrary()};
 function makeChart(song,level,track='all'){
  let ns=song.notes.filter(n=>track==='all'||n.track===+track).map(n=>({...n})).sort((a,b)=>a.time-b.time||b.midi-a.midi);
- // Same pitch at effectively same onset is one playable event.
  const unique=[];const byPitch=new Map();for(const n of ns){let prev=byPitch.get(n.midi);if(prev&&Math.abs(prev.time-n.time)<.018){prev.duration=Math.max(prev.duration,n.duration);prev.velocity=Math.max(prev.velocity,n.velocity)}else{unique.push(n);byPitch.set(n.midi,n)}}ns=unique;
  if(level!=='extreme'){const groups=[];for(const n of ns){let g=groups.at(-1);if(!g||n.time-g.t>.045){g={t:n.time,notes:[]};groups.push(g)}g.notes.push(n)}const out=[];let last=-Infinity;for(const g of groups){const gap=level==='normal'?.23:.105;if(g.t-last<gap)continue;const sorted=g.notes.sort((a,b)=>b.midi-a.midi);let selected=level==='normal'?[sorted[0]]:sorted.length<=3?sorted:[sorted[0],sorted[1],sorted.at(-1)];out.push(...selected);last=g.t}ns=out}
- // Retain original pitches in all levels. Limit same-key overlap to next onset.
  const last=new Map();for(const n of ns){let l=last.get(n.midi);if(l&&l.time+l.duration>n.time)l.duration=Math.max(.025,n.time-l.time-.015);last.set(n.midi,n)}
  return ns.sort((a,b)=>a.time-b.time||a.midi-b.midi)
 }
 function pitchRange(ns){let low=127,high=0;for(const n of ns){low=Math.min(low,n.midi);high=Math.max(high,n.midi)}if(low>high)return [60,84];while(black(low)&&low>0)low--;while(black(high)&&high<127)high++;while(high-low<12){if(low>0)low--;if(high<127&&high-low<12)high++}while(black(low)&&low>0)low--;while(black(high)&&high<127)high++;return[low,high]}
 function renderLibrary(){let query=$('search').value.toLocaleLowerCase('tr'),filter=$('filter').value,container=$('cards');container.replaceChildren();let list=[...songs.values()].sort((a,b)=>({import:0,demo:1,legacy:2}[a.type]-{import:0,demo:1,legacy:2}[b.type])||a.title.localeCompare(b.title,'tr'));for(const s of list){if(filter!=='all'&&s.type!==filter||!s.title.toLocaleLowerCase('tr').includes(query))continue;let card=document.createElement('article');card.className='song';let art=document.createElement('div');art.className='art';art.textContent=s.type==='import'?'♬':s.type==='demo'?'⌁':'♪';let info=document.createElement('div');info.className='info';let title=document.createElement('strong');title.textContent=s.title;let sub=document.createElement('small');sub.textContent=clock(duration(s.notes))+' · '+s.notes.length+' nota · '+(s.type==='legacy'?'Melodi':s.type==='demo'?'Egzersiz':'MIDI');info.append(title,sub);let button=document.createElement('button');button.textContent='Seç';button.onclick=()=>openSong(s);card.append(art,info,button);container.append(card)}if(!container.children.length){const p=document.createElement('p');p.className='muted';p.textContent='Eser bulunamadı.';container.append(p)}}
 $('search').oninput=renderLibrary;$('filter').onchange=renderLibrary;
-let previewTimers=[],previewVoices=[],previewGeneration=0;
-function stopPreview(){previewGeneration++;previewTimers.forEach(clearTimeout);previewTimers=[];previewVoices.forEach(v=>v.release());previewVoices=[];$('game-listen').textContent='🔊 Dinle';let b=$('preview');if(b)b.textContent='🔊 Dinle'}
-function preview(ns,speed,button){if(previewTimers.length){stopPreview();return}unlock();stopPreview();const generation=previewGeneration;let index=0,begin=performance.now()+80;button.textContent='■ Durdur';function pump(){if(generation!==previewGeneration)return;let elapsed=(performance.now()-begin)/1000*speed;while(index<ns.length&&ns[index].time<=elapsed+.09*speed){const n=ns[index++],delay=Math.max(0,(n.time-elapsed)/speed);let v=playVoice(n.midi,n.velocity,n.duration/speed,delay,'piano');if(v){previewVoices.push(v);v.onend=()=>{previewVoices=previewVoices.filter(x=>x!==v)}}}if(index>=ns.length&&elapsed>=durationEnd){stopPreview();return}previewTimers=[setTimeout(pump,30)]}let durationEnd=duration(ns)+.15;pump()}
+let previewTimers=[],previewVoices=[],previewGeneration=0,activePreviewBtn=null;
+function stopPreview(){previewGeneration++;previewTimers.forEach(clearTimeout);previewTimers=[];previewVoices.forEach(v=>v.release());previewVoices=[];$('game-listen').textContent='🔊 Dinle';if(activePreviewBtn){activePreviewBtn.textContent='🔊 Dinle';activePreviewBtn=null}let b=$('preview');if(b)b.textContent='🔊 Dinle'}
+function preview(ns,speed,button){if(activePreviewBtn===button&&previewTimers.length){stopPreview();return}unlock();stopPreview();activePreviewBtn=button;const generation=previewGeneration;let index=0,begin=performance.now()+80;button.textContent='■ Durdur';function pump(){if(generation!==previewGeneration)return;let elapsed=(performance.now()-begin)/1000*speed;while(index<ns.length&&ns[index].time<=elapsed+.09*speed){const n=ns[index++],delay=Math.max(0,(n.time-elapsed)/speed);let v=playVoice(n.midi,n.velocity,n.duration/speed,delay,'piano');if(v){previewVoices.push(v);v.onend=()=>{previewVoices=previewVoices.filter(x=>x!==v)}}}if(index>=ns.length&&elapsed>=durationEnd){stopPreview();return}previewTimers=[setTimeout(pump,30)]}let durationEnd=duration(ns)+.15;pump()}
 function openModal(){stopPreview();$('modal').hidden=false;$('dialog').replaceChildren();return $('dialog')}
 function el(tag,txt,cls){let n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
 function closeModal(){stopPreview();$('modal').hidden=true}
@@ -176,12 +171,10 @@ function openSong(s){let d=openModal();d.append(el('h2',s.title));let desc=el('p
  let row=el('div',null,'buttons'), learn=el('button','🎓 Öğren','primary'),play=el('button','▶ Oyna','primary'),listen=el('button','🔊 Dinle'),close=el('button','Kapat');listen.id='preview';
  learn.onclick=()=>{closeModal();startPro(s,level.value,+speed.value,'learn',track.value)};play.onclick=()=>{closeModal();startPro(s,level.value,+speed.value,'play',track.value)};listen.onclick=()=>preview(makeChart(s,level.value,track.value),+speed.value,listen);close.onclick=closeModal;row.append(learn,play,listen,close);d.append(row);
  if(s.type==='import'){let del=el('button','MIDI dosyasını kaldır','danger');del.style.marginTop='12px';del.onclick=async()=>{if(!confirm('Bu MIDI eseri cihazındaki kütüphaneden kaldırılsın mı?'))return;try{await dbAction('readwrite',x=>x.delete(s.id))}catch{toast('Kalıcı kayıt silinemedi.');return}songs.delete(s.id);closeModal();renderLibrary()};d.append(del)}}
-// Polyphonic Web Audio synth works offline; optional original Salamander sample engine if CDN is reachable.
-let audio=null,master=null,sampler=null,sampleReady=false;const voices=new Set();
+let audio=null,master=null,sampleReady=false;const voices=new Set();
 function unlock(){if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{audio=new AC()}catch{return}master=audio.createDynamicsCompressor();master.threshold.value=-16;master.ratio.value=5;master.connect(audio.destination)}if(audio.state==='suspended')audio.resume().catch(()=>{});if(window.Tone&&Tone.context.state!=='running')Tone.start().catch(()=>{})}
 function playVoice(midi,velocity=.75,len=null,delay=0,inst=$('instrument').value){
  unlock();if(!audio)return null;const t=audio.currentTime+delay;
- // A sample-backed voice is deliberately not shared between overlapping presses; fallback is always available.
  let gain=audio.createGain(),filter=audio.createBiquadFilter(),osc=[],ended=false,voice;
  gain.gain.setValueAtTime(.0001,t);let amp=.16*clamp(velocity,.1,1);
  gain.gain.linearRampToValueAtTime(amp,t+.009);filter.type='lowpass';filter.frequency.setValueAtTime(Math.min(8500,freq(midi)*9),t);filter.frequency.exponentialRampToValueAtTime(Math.min(7000,Math.max(400,freq(midi)*2.5)),t+.7);
@@ -190,7 +183,7 @@ function playVoice(midi,velocity=.75,len=null,delay=0,inst=$('instrument').value
  if(!source){const parts=inst==='organ'?[[1,'sine',.85],[2,'sine',.4],[3,'sine',.14]]:inst==='epiano'?[[1,'sine',1],[2.002,'triangle',.24]]:inst==='synth'?[[1,'sine',1]]:[[1,'triangle',.83],[2,'sine',.33],[3,'sine',.17],[4.006,'sine',.07]];for(const [mul,type,v] of parts){let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq(midi)*mul;g.gain.value=v;o.connect(g).connect(filter);o.start(t);osc.push(o)}filter.connect(gain);if(inst==='piano')gain.gain.exponentialRampToValueAtTime(amp*.25,t+1.2)}
  gain.connect(master);
  function cleanup(){if(ended)return;ended=true;voices.delete(voice);try{gain.disconnect();filter.disconnect();osc.forEach(o=>o.disconnect())}catch{};voice.onend?.()}
- function release(at=audio.currentTime){if(ended)return;let end=Math.max(t+.012,at);try{if(gain.gain.cancelAndHoldAtTime)gain.gain.cancelAndHoldAtTime(end);else{gain.gain.cancelScheduledValues(end);gain.gain.setValueAtTime(Math.max(.0001,gain.gain.value),end)}gain.gain.exponentialRampToValueAtTime(.0001,end+.12);osc.forEach(o=>{try{o.stop(end+.14)}catch{}});clearTimeout(voice.timer);voice.timer=setTimeout(cleanup,Math.max(0,(end-audio.currentTime+.2)*1000))}catch{cleanup()}}
+ function release(at=audio.currentTime){if(ended)return;let end=Math.max(t+.012,at);try{if(gain.gain.cancelAndHoldAtTime)gain.gain.cancelAndHoldAtTime(end);else{gain.gain.cancelScheduledValues(end);gain.gain.setValueAtTime(Math.max(.0001,gain.gain.value),end)}gain.gain.exponentialRampToValueAtTime(.0001,end+.28);osc.forEach(o=>{try{o.stop(end+.3)}catch{}});clearTimeout(voice.timer);voice.timer=setTimeout(cleanup,Math.max(0,(end-audio.currentTime+.36)*1000))}catch{cleanup()}}
  voice={release,onend:null,timer:null};voices.add(voice);if(voices.size>75){for(const v of voices){if(v!==voice&&!v.stealing){v.stealing=true;v.release();break}}}if(len!=null)release(t+Math.max(.025,len));else voice.timer=setTimeout(()=>release(),20000);return voice
 }
 const sampleBuffers=new Map();
@@ -235,7 +228,6 @@ function updateRunUI(){if(!run)return;let r=run,acc=r.judged+r.wrong?Math.round(
  else{$('gscore').textContent=r.score;$('gcombo').textContent='×'+r.combo;$('gacc').textContent=acc+'%'}}
 function complete(n,grade,holdGood=true){if(!run||n.state==='done'||n.state==='miss')return;let r=run;n.state=grade>0?'done':'miss';n.grade=grade;r.judged++;if(n.hold){if(holdGood&&grade>0)r.holdOk++;else r.holdFail++}if(grade>0){if(grade===2)r.perfect++;else r.good++;r.combo++;r.maxCombo=Math.max(r.combo,r.maxCombo);r.score+=(grade===2?100:60)*Math.min(8,Math.max(1,r.combo));feedback(grade===2?'Mükemmel!':'İyi!')}else{r.miss++;r.combo=0;feedback(n.hold?'Uzun basmayı kaçırdın':'Kaçırdın',false)}updateRunUI()}
 function hit(m){let r=run;if(!r||r.paused)return;let best=null,dist=Infinity;const early=r.pro?.17:1.55,late=r.pro?.17:.32;
- // Search only the active view, not all notes in a long song.
  for(const n of r.active){if(n.midi!==m||n.state!=='pending')continue;let d=n.time-r.time;if(d>early*r.speed||d< -late*r.speed)continue;if(Math.abs(d)<dist){dist=Math.abs(d);best=n}}
  if(!best){if(r.time>=0){r.wrong++;r.combo=0;feedback('Yanlış tuş / zaman',false);updateRunUI()}return}
  let grade=(dist<=.095*r.speed||r.mode==='learn')?2:1;
@@ -299,7 +291,6 @@ function changeTab(next){if(run)endRun(false);stopPreview();stopRecPlay();stopRe
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>changeTab(b.dataset.tab));
 function displayScores(){let d=openModal();d.append(el('h2','🏆 Kayıtlı Skorlar'));let list=storageGet('piyano_scores',[]);if(!Array.isArray(list)||!list.length)d.append(el('p','Henüz kayıtlı skor yok.'));else{let t=el('table',null,'scores'),head=el('tr');for(const c of ['Şarkı','Mod/Hız','Puan','İsabet'])head.append(el('th',c));t.append(head);for(const x of list){let row=el('tr');for(const v of [x.song,x.speed,x.score,x.acc+'%'])row.append(el('td',String(v)));t.append(row)}d.append(t)}let row=el('div',null,'buttons'),del=el('button','Geçmişi temizle','danger'),ok=el('button','Kapat');del.onclick=()=>{if(confirm('Skor geçmişi silinsin mi?')){localStorage.removeItem('piyano_scores');displayScores()}};ok.onclick=closeModal;row.append(del,ok);d.append(row)}
 $('scores').onclick=displayScores;
-// Education and Stadium activities
 let activityTimers=[],eduMode='notes',eduStars=0,eduStreak=0,eduTarget=60,eduSeq=[],eduIdx=0,eduBusy=false;
 let kidMode=0,kidGoals=0,kidWrong=0,kidBusy=false,kidAnswer=null,kidSounds=[],kidGroup=new Set(),kidDone=new Set(storageGet('piyano_stadyum',{}).done||[]),kidPlayers=clamp(storageGet('piyano_stadyum',{}).players||0,0,11);
 const later=(fn,ms)=>activityTimers.push(setTimeout(fn,ms));
@@ -313,7 +304,7 @@ function eduRound(){clearActivity();eduBusy=false;eduIdx=0;if(eduMode==='notes')
  else{if(!eduSeq.length)eduSeq=[randNote()];eduMemory()}}
 function eduMemory(){clearActivity();eduBusy=true;eduIdx=0;showCenter('🧠 Dikkatle izle','Işıklar bitince aynı sırayla bas.');let dots=el('div','○ '.repeat(eduSeq.length),'dots');center.append(dots);eduSeq.forEach((m,i)=>later(()=>noteDemo(m,.42),400+i*690));later(()=>{eduBusy=false;center.firstChild.textContent='Şimdi senin sıran!'},400+eduSeq.length*690)}
 function eduInput(m){if(eduBusy)return;if(eduMode==='memory'){if(m===eduSeq[eduIdx]){eduIdx++;center.lastChild.textContent='● '.repeat(eduIdx)+'○ '.repeat(eduSeq.length-eduIdx);if(eduIdx===eduSeq.length){eduStars+=eduSeq.length;eduStreak++;eduStats();eduBusy=true;feedback('Harikasın! ⭐');speak(praise());eduSeq.push(randNote());later(eduMemory,1050)}}else{eduStreak=0;eduStats();eduBusy=true;feedback('Tekrar deneyelim',false);speak('Bir daha!');later(eduMemory,850)}return}
- if((eduMode==='notes'&&m%12===eduTarget%12)||(eduMode==='ear'&&m===eduTarget)){eduStars++;eduStreak++;eduStats();eduBusy=true;feedback('Harikasın! ⭐');speak(praise());later(eduRound,1100)}else{eduStreak=0;eduStats();feedback('Tekrar dene',false);center.children[1].textContent=m<eduTarget?'Biraz daha sağa 👉':'Biraz daha sola 👈';keys.get(eduTarget)?.classList.add('hint');speak('Tekrar dene')}}
+ if((eduMode==='notes'&&m%12===eduTarget%12)||(eduMode==='ear'&&m===eduTarget)){eduStars++;eduStreak++;eduStats();eduBusy=true;feedback('Harikasın! ⭐');speak(praise());later(eduRound,1100)}else{eduStreak=0;eduStats();feedback('Tekrar dene',false);const sub=center.children[1];if(sub)sub.textContent=m<eduTarget?'Biraz daha sağa 👉':'Biraz daha sola 👈';keys.get(eduTarget)?.classList.add('hint');speak('Tekrar dene')}}
 document.querySelectorAll('[data-edu]').forEach(b=>b.onclick=()=>startEdu(b.dataset.edu));$('edu-repeat').onclick=()=>{if(eduMode==='memory'){if(!eduBusy)eduMemory()}else if(eduMode==='ear')playVoice(eduTarget,.8,.7);else speak(sol(eduTarget))};
 const kidIntro=['Tuşlara bas ve dinle. Solda kalın, sağda ince sesler var.','Sesi dinle. Kalınsa file, inceyse kuşa bas.','İki sesi dinle. Aynı mı, farklı mı?','İki siyah tuşun hemen solundaki tuş Do. Do’yu bul!'];
 function kidHeader(){document.querySelectorAll('[data-kid]').forEach(x=>x.classList.toggle('active',+x.dataset.kid===kidMode));document.querySelector('[data-kid="3"]').textContent=([0,1,2].every(i=>kidDone.has(i))?'🏠':'🔒')+' Do Evi'}
@@ -327,7 +318,6 @@ function kidJudge(v){if(kidBusy)return;if(v===kidAnswer){kidGoal();return}kidWro
 function kidGoal(){kidBusy=true;kidGoals++;feedback('GOOL! ⚽');speak(praise());if(kidGoals>=5){kidDone.add(kidMode);kidPlayers=Math.min(11,kidPlayers+1);storageSet('piyano_stadyum',{done:[...kidDone],players:kidPlayers});kidRender('🏆 Harika!');kidHeader();let b=el('button','🔁 Tekrar','primary');b.onclick=()=>startKid(kidMode);center.append(b);speak('Goool! Takıma yeni bir oyuncu katıldı!')}else{kidRender('⚽ Gol!');later(()=>kidRound(),1100)}}
 function kidInput(m){if(kidBusy)return;if(kidMode===3)kidJudge(m%12===0?'do':'x');else if(kidMode===0){if(m<68)kidGroup.add('low');if(m>76)kidGroup.add('high');if(kidGroup.size===2)kidGoal()}}
 document.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>startKid(+b.dataset.kid));$('kid-repeat').onclick=()=>{if(kidSounds.length&&!kidBusy)kidAudio();else speak(kidIntro[kidMode])};
-// Initialization
 for(const s of songs.values()){if(s.type!=='legacy')continue;let op=el('option',s.title);op.value=s.id;$('game-song').append(op)}$('game-song').value='daha_dun';
 try{changeTab('free');renderLibrary();loadImports()}catch(e){console.error(e);center.hidden=false;center.textContent='Başlatma hatası: '+e.message}
 </script>
@@ -353,7 +343,6 @@ for (const t of ['gesturestart','gesturechange'])
   document.addEventListener(t, e => e.preventDefault(), {passive:false});
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
 
-// Büyük tuşlar: Normal ve Zor seviyede notalar iki oktava taşınır
 const eskiChart = makeChart;
 makeChart = (s, level, track) => {
   const ns = eskiChart(s, level, track);
@@ -366,14 +355,44 @@ makeChart = (s, level, track) => {
     const key = m + ':' + Math.round(n.time * 50);
     if (seen.has(key)) continue;
     seen.add(key);
-    const x = {...n, midi: m}, p = last[m];
-    if (p && p.time + p.duration > x.time) p.duration = Math.max(.025, x.time - p.time - .015);
+    const x = {...n, midi: m, duration: Math.max(.12, n.duration)}, p = last[m];
+    if (p && p.time + p.duration > x.time) p.duration = Math.max(.12, x.time - p.time - .015);
     last[m] = x; out.push(x);
   }
-  return out;
+  return out.sort((a,b) => a.time - b.time || a.midi - b.midi);
 };
 
-// Görsel kütüphane
+// Sadece seçili kısa şarkılar 50-60 nota aralığına tamamlanır
+const UZAT_HEDEF = {
+  sari_gelin: 56,
+  cokertme: 56,
+  izmir_marsi: 56,
+  uskudar: 56,
+  mardin_kapi: 56,
+  uzun_ince: 56,
+  fur_elise: 60,
+  turk_marsi: 56,
+  greensleeves: 56
+};
+for (const [id, hedef] of Object.entries(UZAT_HEDEF)) {
+  const song = songs.get(id);
+  if (!song || !Array.isArray(song.notes) || !song.notes.length || song.notes.length >= hedef) continue;
+  const base = song.notes;
+  const sonZaman = base.at(-1).time + base.at(-1).duration + .55;
+  const ek = [];
+  let tur = 1;
+  while (base.length + ek.length < hedef) {
+    const kayma = sonZaman * tur;
+    const oktav = tur % 2 === 1 ? 0 : 12;
+    for (const n of base) {
+      if (base.length + ek.length >= hedef) break;
+      ek.push({ ...n, midi: Math.min(88, n.midi + oktav), time: n.time + kayma });
+    }
+    tur++;
+  }
+  song.notes = [...base, ...ek];
+}
+
 const KAT = {
   tekerleme: ['Tekerleme','🧸','#e0703a', 'twinkle mini_mini daha_dun kardes_yakup mary london ali_baba ay_isigi ninni hot_cross row_boat skip_lou old_man lightly aunt_rhody avignon alouette happy_bday'],
   klasik: ['Klasik','🎼','#6b5bd6', 'neseye_ovgu fur_elise turk_marsi minuet kleine danube tell morning swan canon largo mountain cancan'],
@@ -399,7 +418,6 @@ for (const [v,t] of [['all','Tüm zorluklar'], ...Object.entries(ZOR)]) {
 $('filter').before(zorSec);
 
 renderLibrary = function () {
-  stopPreview();
   const q = $('search').value.toLocaleLowerCase('tr'), box = $('cards');
   const scores = storageGet('piyano_scores', []);
   box.replaceChildren();
@@ -413,19 +431,12 @@ renderLibrary = function () {
     const card = el('article', null, 'song'), art = el('div', KAT[k][1], 'art'),
       info = el('div', null, 'info'), acts = el('div', null, 'acts');
     art.style.background = KAT[k][2];
-    info.append(el('strong', s.title), el('small', ZOR[z] + ' · ' + clock(duration(s.notes))),
+    info.append(el('strong', s.title), el('small', ZOR[z] + ' · ' + s.notes.length + ' nota · ' + clock(duration(s.notes))),
       el('small', '★'.repeat(stars) + '☆'.repeat(5 - stars), 'stars'));
     info.onclick = () => openSong(s);
     const level = () => zorSec.value === 'all' ? z : zorSec.value;
-    const listen = el('button', '🔊 Dinle');
-    listen.onclick = () => {
-      const same = listen.id === 'preview' && previewTimers.length;
-      stopPreview();
-      if (same) return;
-      const old = $('preview'); if (old) old.id = '';
-      listen.id = 'preview';
-      preview(makeChart(s, level(), 'all'), 1, listen);
-    };
+    const listen = el('button', activePreviewBtn === null ? '🔊 Dinle' : '🔊 Dinle');
+    listen.onclick = () => preview(makeChart(s, level(), 'all'), 1, listen);
     const learn = el('button', '🎓 Öğrenmek', 'learn'), play = el('button', '▶ Oyun', 'play');
     learn.onclick = () => startPro(s, level(), 1, 'learn', 'all');
     play.onclick = () => startPro(s, level(), 1, 'play', 'all');
@@ -435,7 +446,7 @@ renderLibrary = function () {
   }
   if (!box.children.length) box.append(el('p', 'Eser bulunamadı.', 'muted'));
 };
-$('search').oninput = $('filter').onchange = zorSec.onchange = () => renderLibrary();
+$('search').oninput = $('filter').onchange = zorSec.onchange = () => { stopPreview(); renderLibrary(); };
 renderLibrary();
 </script>
 </body></html>
