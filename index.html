@@ -1,459 +1,1921 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Sanal Piyano Stüdyosu · Pro V2</title>
-<style>
-:root{color-scheme:dark;--bg:#101320;--panel:#1a2030;--line:#31394b;--text:#f4f6fb;--muted:#a9b5c9;--mint:#68e0c3;--gold:#ffca76;--blue:#8eb5ff;--red:#fa8692}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--text);font:14px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none;overscroll-behavior:none}button,select,input{font:inherit;color:inherit}button,select{border:1px solid var(--line);border-radius:8px;background:#252e42;padding:8px 11px;cursor:pointer}button:disabled{opacity:.42;cursor:default}button.active,.primary{background:var(--mint);color:#082820;border-color:transparent;font-weight:750}.danger{color:#ffd0d5;background:#512c3b}.muted{color:var(--muted)}.hidden,[hidden]{display:none!important}.app{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:7px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:hidden}
-header,.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);padding:7px 10px;border-radius:12px;flex:none}.brand{font-weight:800;white-space:nowrap;letter-spacing:-.3px}.sound{font-size:10px;color:var(--muted)}nav{display:flex;gap:3px;flex-wrap:wrap}nav button{background:transparent;border-color:transparent;padding:6px 9px;font-size:12px}.spacer{flex:1}.toolbar button,.toolbar select,header select,header>button{font-size:12px}.toolbar select{max-width:230px}.stat{font-size:11px;color:var(--muted)}.stat b{font-size:15px;color:var(--text);margin-left:4px;font-variant-numeric:tabular-nums}.stage{position:relative;flex:1;min-height:0;border:1px solid var(--line);border-radius:12px;background:radial-gradient(ellipse at 50% 0,#26354d,#111624 75%);overflow:hidden}.center{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:12px;gap:8px}.center h2,.center p{margin:0}.center h2{font-size:clamp(20px,4vh,30px)}.center p{color:var(--muted)}.piano-wrap{position:relative;height:min(27vh,190px);min-height:100px;flex-shrink:0;background:#11141c;border-radius:8px;overflow:hidden;padding:0 2px 3px}.piano{height:100%;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}.key{position:absolute;top:0;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;touch-action:none;user-select:none;overflow:hidden;cursor:pointer}.white{height:100%;background:linear-gradient(#fff,#e1e6ef);color:#26354b;border:1px solid #8e9aab;border-radius:0 0 5px 5px;font-weight:700;font-size:11px;padding-bottom:7px}.black{height:60%;z-index:2;background:linear-gradient(#343f52,#11151d);color:#d5dfeb;border:1px solid #060a10;border-radius:0 0 5px 5px;font-size:9px;padding-bottom:4px;box-shadow:0 3px 4px #0007}.key i{width:8px;height:8px;border-radius:50%;margin-bottom:3px}.key.pressed{background:linear-gradient(#d5fffa,#4bd7bb);color:#092e29}.key.hint{background:linear-gradient(#fff0bd,#ffbd56);color:#362100}.black.hint{background:linear-gradient(#a7c7ff,#4277d6);color:#071e3c}.key.holding{box-shadow:inset 0 0 0 3px #68e0c3}.dense .key span,.dense .key i{display:none}
-canvas{display:block;width:100%;height:100%;touch-action:none}.hitmsg{position:absolute;left:50%;top:33%;transform:translate(-50%,-50%);pointer-events:none;color:var(--gold);font-size:24px;font-weight:850;text-shadow:0 2px 16px #000;white-space:nowrap}.library{display:flex;flex-direction:column;gap:12px;position:absolute;inset:0;padding:16px;overflow:auto;overscroll-behavior:contain}.libhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.libhead h1{font-size:24px;letter-spacing:-.7px;margin:0}.libhead p{margin:5px 0;color:var(--muted);font-size:12px}.searchrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.searchrow input{flex:1;min-width:120px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:#121826;outline:none}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:9px}.song{display:flex;align-items:center;gap:11px;min-width:0;border:1px solid var(--line);border-radius:12px;padding:11px;background:#20283a}.art{width:46px;height:46px;border-radius:10px;background:linear-gradient(145deg,#2c4d5a,#233449);display:grid;place-content:center;color:#a6f7e5;font-size:25px;flex:none}.song .info{flex:1;min-width:0}.song strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.song small{display:block;color:var(--muted);margin-top:5px;font-size:11px}.song button{padding:7px 9px;font-size:12px}.libnote{font-size:11px;color:var(--muted);line-height:1.5}.import{cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-weight:700;background:var(--mint);color:#082820;border-radius:8px;padding:10px 12px}.import input{display:none}.prohud{display:flex;gap:10px;align-items:center;padding:5px 6px;flex:none;background:#171e2b;border-radius:9px}.prohud button{padding:6px 9px;font-size:12px}.hudtitle{min-width:0;flex:1}.hudtitle strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}.hudtitle small{color:var(--muted);font-size:10px}.progress{height:4px;background:#344052;position:absolute;top:0;left:0;right:0;z-index:5}.progress>div{height:100%;background:var(--mint);width:0}.immersive header,.immersive .toolbar{display:none!important}.immersive .piano-wrap{height:clamp(110px,29vh,235px)}.library-mode .piano-wrap{display:none}.library-mode .stage{background:#151b29}.panel{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#050914bc;padding:15px}.dialog{width:min(460px,100%);max-height:90dvh;overflow:auto;padding:20px;border:1px solid var(--line);background:#1b2333;border-radius:17px;box-shadow:0 20px 70px #0008}.dialog h2{margin:0 0 8px;font-size:23px}.dialog p{color:var(--muted);line-height:1.5}.dialog label{display:block;font-size:12px;color:var(--muted);margin:13px 0 5px}.dialog select{width:100%}.dialog .buttons{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}.dialog .buttons button{flex:1}.dialog .big{font-size:38px;color:var(--gold);text-align:center}.summarygrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.summarygrid div{background:#101827;padding:10px;border-radius:8px;color:var(--muted);font-size:12px}.summarygrid b{display:block;color:white;font-size:21px;margin-top:4px}.kidpitch{font-size:40px}.answers{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.answers button{font-size:17px;padding:10px 18px}.dots{font-size:24px;letter-spacing:5px}.kidstage{background:repeating-linear-gradient(90deg,#164839 0 45px,#1c5744 45px 90px)}.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);z-index:50;max-width:90%;padding:10px 16px;border:1px solid #57728a;border-radius:9px;background:#23384b;color:white;box-shadow:0 5px 25px #0007;text-align:center}.scores{width:100%;border-collapse:collapse;font-size:12px}.scores th,.scores td{padding:7px;text-align:left;border-bottom:1px solid var(--line)}
-@media(orientation:landscape) and (max-height:550px){.app{gap:4px;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:max(3px,env(safe-area-inset-bottom))}header,.toolbar{flex-wrap:nowrap;overflow:auto;padding:3px 6px;gap:5px;min-height:31px}header button,header select,.toolbar button,.toolbar select{white-space:nowrap;padding:4px 7px}.brand{font-size:12px}nav{flex-wrap:nowrap}.sound{display:none}.piano-wrap{height:30vh;min-height:85px}.immersive .piano-wrap{height:33vh;min-height:100px}.library{padding:9px;gap:8px}.libhead h1{font-size:18px}.libhead p{display:none}.song{padding:7px}.center{gap:4px}.kidpitch{font-size:26px}.dots{font-size:17px}.answers button{font-size:13px;padding:6px 10px}.dialog{padding:12px}.dialog h2{font-size:18px}}
-@media(max-width:500px){header{gap:5px}.brand{font-size:13px}nav{order:3;width:100%;justify-content:space-between}nav button{padding:5px;font-size:11px}.toolbar{gap:5px}.prohud{gap:5px}.stat b{font-size:13px}.hudtitle small{font-size:9px}.library{padding:10px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Sanal Piyano Stüdyosu</title>
+  <!-- Tone.js CDN (Gerçek Salamander Grand Piano Sampler için) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <style>
+    :root {
+      --bg: #0f1020;
+      --panel: #171932;
+      --panel-2: #1f2242;
+      --text: #f3f4ff;
+      --muted: #a0a6cc;
+      --accent: #6c63ff;
+      --accent-2: #00d4ff;
+      --good: #22c55e;
+      --warn: #f59e0b;
+      --bad: #ef4444;
+    }
+
+    /* iPhone / Safari Zoom, Seçim ve Dokunma Vurgusu Engeli */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", sans-serif;
+      overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+      touch-action: none;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      padding: max(4px, env(safe-area-inset-top)) 6px max(4px, env(safe-area-inset-bottom)) 6px;
+      gap: 5px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--panel);
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 13px;
+    }
+
+    .sound-badge {
+      font-size: 9px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .sound-badge.ready {
+      background: rgba(34, 197, 94, 0.18);
+      color: #bbf7d0;
+      border-color: rgba(34, 197, 94, 0.4);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 3px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px;
+      border-radius: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    #tab-pro.active {
+      background: linear-gradient(135deg, #f59e0b, #eab308);
+      color: #0b1020;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      background: var(--panel);
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      flex-shrink: 0;
+      font-size: 11px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    select, button {
+      font-family: inherit;
+      font-size: 11px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 5px 8px;
+      cursor: pointer;
+    }
+
+    #voice-select {
+      max-width: 145px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button.listen {
+      background: rgba(0, 212, 255, 0.16);
+      border-color: rgba(0, 212, 255, 0.5);
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+
+    button.active-pill {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #091022;
+      font-weight: 700;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 38px;
+    }
+
+    .stat-box span {
+      font-size: 8px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .stat-box strong {
+      font-size: 12px;
+      color: #fff;
+    }
+
+    .stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      background: radial-gradient(circle at 50% 0%, #1c1f45 0%, #0d0f20 75%);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stage.miss-flash {
+      box-shadow: inset 0 0 80px rgba(239, 68, 68, 0.55);
+      background: radial-gradient(circle at 50% 50%, rgba(127, 29, 29, 0.55) 0%, #0d0f20 80%);
+    }
+
+    .stage.good-flash {
+      box-shadow: inset 0 0 70px rgba(34, 197, 94, 0.45);
+    }
+
+    .stage.hit-blue {
+      background: radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.85) 0%, #0d0f20 90%) !important;
+      box-shadow: inset 0 0 90px rgba(59, 130, 246, 0.8) !important;
+    }
+
+    .stage.pro-mode {
+      background: radial-gradient(circle at 50% 100%, #1a1829 0%, #07070c 85%);
+    }
+    .pro-progress-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: rgba(255,255,255,0.12);
+      z-index: 20;
+    }
+    .pro-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #facc15, #38bdf8);
+      transition: width 0.08s linear;
+    }
+    .pro-time-badge {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde68a;
+      background: rgba(0,0,0,0.55);
+      padding: 2px 8px;
+      border-radius: 999px;
+      z-index: 20;
+      letter-spacing: 0.5px;
+    }
+    .pro-hit-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: 3px;
+      background: rgba(255,255,255,0.85);
+      box-shadow: 0 0 12px rgba(255,255,255,0.8);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .pro-note-ball {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      z-index: 4;
+      pointer-events: none;
+    }
+    .pro-note-ball.white-note {
+      background: radial-gradient(circle at 35% 35%, #fef08a, #f59e0b);
+      color: #0b1020;
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.9), 0 0 4px #fff;
+      border: 2px solid #fef9c3;
+    }
+    .pro-note-ball.black-note {
+      background: radial-gradient(circle at 35% 35%, #7dd3fc, #0284c7);
+      color: #041527;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.95), 0 0 4px #e0f2fe;
+      border: 2px solid #bae6fd;
+    }
+    .white-key.pro-hint {
+      background: linear-gradient(180deg, #fef08a 0%, #eab308 100%) !important;
+      color: #0b1020 !important;
+      box-shadow: 0 0 16px rgba(250,204,21,0.85);
+    }
+    .black-key.pro-hint {
+      background: linear-gradient(180deg, #38bdf8 0%, #0369a1 100%) !important;
+      color: #fff !important;
+      box-shadow: 0 0 16px rgba(56,189,248,0.9);
+    }
+
+    .note-ball {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #0b1020;
+      box-shadow: 0 0 14px rgba(255, 255, 255, 0.45);
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .feedback-pop {
+      position: absolute;
+      left: 50%;
+      top: 38%;
+      transform: translate(-50%, -50%);
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 16px rgba(255, 215, 0, 0.9);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 10;
+      animation: popUp 0.65s ease-out forwards;
+    }
+
+    @keyframes popUp {
+      0% { opacity: 0; transform: translate(-50%, -35%) scale(0.7); }
+      30% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -85%) scale(1); }
+    }
+
+    .confetti {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+      z-index: 15;
+      animation: confettiFall 0.95s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+      100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(360deg) scale(0.4); }
+    }
+
+    .stage-hint {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 12px;
+      pointer-events: none;
+    }
+
+    .edu-panel {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .edu-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0b1020;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .edu-prompt {
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.3;
+      color: #fff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+    }
+
+    .edu-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .edu-seq-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 2px;
+    }
+
+    .edu-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .edu-dot.done {
+      background: #22c55e;
+      border-color: #bbf7d0;
+      transform: scale(1.1);
+    }
+
+    .piano-wrap {
+      position: relative;
+      width: 100%;
+      height: 210px;
+      max-height: 34vh;
+      min-height: 110px;
+      flex-shrink: 0;
+      background: #0b0c16;
+      border-radius: 10px;
+      padding: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .piano {
+      position: relative;
+      display: flex;
+      width: 100%;
+      height: 100%;
+      gap: 2px;
+    }
+
+    .white-key {
+      position: relative;
+      flex: 1 1 0;
+      height: 100%;
+      background: linear-gradient(180deg, #ffffff 0%, #e6eaf4 100%);
+      border-radius: 0 0 6px 6px;
+      border: 1px solid #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding-bottom: 8px;
+      color: #1e293b;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .white-key .key-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-bottom: 3px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+      pointer-events: none;
+    }
+
+    .white-key.active {
+      background: linear-gradient(180deg, #c7d2fe 0%, #6366f1 100%);
+      color: #fff;
+      transform: translateY(2px);
+    }
+
+    .white-key.hint-glow {
+      box-shadow: inset 0 0 0 4px #fde047, 0 0 18px #fde047;
+      animation: hintPulse 0.6s infinite alternate;
+    }
+
+    @keyframes hintPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.18); }
+    }
+
+    .black-key {
+      position: absolute;
+      top: 0;
+      height: 58%;
+      background: linear-gradient(180deg, #2d3147 0%, #0d0f1a 100%);
+      border-radius: 0 0 5px 5px;
+      border: 1px solid #000;
+      z-index: 5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      padding-bottom: 6px;
+      color: #cbd5e1;
+      font-size: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transform: translateX(-50%);
+    }
+
+    .black-key.active {
+      background: linear-gradient(180deg, #818cf8 0%, #4338ca 100%);
+      color: #fff;
+    }
+
+    .black-key.hint-glow {
+      box-shadow: inset 0 0 0 3px #fde047, 0 0 16px #fde047;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 6, 15, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 82dvh;
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .modal h3 { margin: 0 0 10px 0; font-size: 16px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    th, td {
+      padding: 6px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    @media (orientation: landscape) and (max-height: 550px) {
+      .app {
+        gap: 3px;
+        padding: 3px 6px max(3px, env(safe-area-inset-bottom)) 6px;
+      }
+      header { padding: 3px 8px; flex-wrap: nowrap; overflow-x: auto; }
+      .sound-badge { display: none; }
+      .controls {
+        padding: 3px 8px;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+      }
+      .stage { min-height: 112px; }
+      .edu-prompt { font-size: 15px; }
+      .piano-wrap { height: 120px; }
+      .white-key { font-size: 10px; padding-bottom: 4px; }
+      .white-key .key-dot { width: 8px; height: 8px; margin-bottom: 2px; }
+      .black-key { height: 55%; font-size: 7px; padding-bottom: 4px; }
+    }
+
+    .hidden { display: none !important; }
+    .piano, .piano * { touch-action: none; }
+    .kid-panel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;z-index:5;overflow:auto}
+    .kid-big{font-size:clamp(22px,7vh,40px);line-height:1}
+    .kid-answers{display:flex;gap:12px}
+    .kid-answers button{font-size:clamp(16px,4.5vh,24px);padding:10px 20px;border-radius:16px;font-weight:800}
+    .kid-answers button.glow{box-shadow:0 0 0 4px #fde047,0 0 18px #fde047}
+    .kid-team{display:flex;gap:4px;flex-wrap:wrap;justify-content:center}
+    .kid-shirt{width:26px;height:26px;clip-path:polygon(25% 0,75% 0,100% 25%,82% 42%,78% 35%,78% 100%,22% 100%,22% 35%,18% 42%,0 25%);display:flex;align-items:center;justify-content:center;color:#0b1020;font-size:10px;font-weight:800}
+    .stage.kid{background:repeating-linear-gradient(90deg,#14532d 0 40px,#166534 40px 80px)}
+  </style>
 </head>
 <body>
-<div id="app" class="app">
-<header>
-<div><div class="brand">🎹 Piyano Stüdyosu</div><div id="sound" class="sound">Yerel piyano sesi</div></div>
-<nav id="tabs"><button data-tab="free" class="active">Serbest</button><button data-tab="game">Oyun</button><button data-tab="pro">⚡ Pro V2</button><button data-tab="edu">Eğitim</button><button data-tab="kid">⚽ Stadyum</button></nav>
-<div class="spacer"></div><select id="voice-select" aria-label="Ses seçimi"><option value="">Türkçe ses</option></select><button id="voice" class="active">🗣 Nota</button><button id="octave">2 Oktav</button><button id="scores" aria-label="Skorlar">🏆</button>
-</header>
-<div id="free-tools" class="toolbar"><select id="instrument"><option value="piano">Akustik piyano</option><option value="epiano">Elektrik piyano</option><option value="organ">Org</option><option value="synth">Yumuşak synth</option></select><button id="labels" class="active">Nota adları</button><div class="spacer"></div><button id="record">⏺ Kaydet</button><button id="replay" disabled>▶ Oynat</button><button id="erase" disabled>Sil</button></div>
-<div id="game-tools" class="toolbar" hidden><select id="game-song" aria-label="Şarkı"></select><select id="game-speed"><option value=".45">Daha yavaş</option><option value=".7">Yavaş</option><option value="1" selected>Normal</option><option value="1.4">Hızlı</option><option value="1.9">Daha hızlı</option></select><button id="game-listen">🔊 Dinle</button><button id="game-start" class="primary">▶ Başlat</button><button id="game-stop" class="danger" hidden>■ Bitir</button><div class="spacer"></div><span class="stat">Puan <b id="gscore">0</b></span><span class="stat">Kombo <b id="gcombo">0</b></span><span class="stat">İsabet <b id="gacc">100%</b></span></div>
-<div id="edu-tools" class="toolbar" hidden><button data-edu="notes" class="active">🎨 Notaları Tanı</button><button data-edu="ear">👂 Sesini Bul</button><button data-edu="memory">🧠 Beni Takip Et</button><button id="edu-repeat">🔊 Tekrar</button><div class="spacer"></div><span id="edu-score" class="stat">0 ⭐ · Seri 0</span></div>
-<div id="kid-tools" class="toolbar" hidden><button data-kid="0" class="active">🎹 Keşfet</button><button data-kid="1">🐘 İnce-Kalın</button><button data-kid="2">👯 Aynı mı?</button><button data-kid="3">🔒 Do Evi</button><button id="kid-repeat">🔊 Tekrar</button></div>
-<div id="prohud" class="prohud" hidden><button id="pro-exit" aria-label="Kütüphaneye dön">‹</button><button id="pause">Ⅱ</button><div class="hudtitle"><strong id="hud-title"></strong><small id="hud-time">00:00 / 00:00</small></div><span class="stat">Puan <b id="pscore">0</b></span><span class="stat">Kombo <b id="pcombo">0</b></span><span class="stat">İsabet <b id="pacc">100%</b></span><button id="fullscreen" aria-label="Tam ekran">⛶</button></div>
-<main id="stage" class="stage">
-<canvas id="canvas" hidden></canvas><div id="progress" class="progress" hidden><div></div></div><div id="center" class="center"><h2>Piyano başlatılıyor…</h2><p>Bu ekran değişmiyorsa dosya önizlemesi JavaScript çalıştırmıyor olabilir. Uygulamayı tarayıcıda aç.</p></div><div id="feedback" class="hitmsg" hidden></div>
-<section id="library" class="library" hidden>
-<div class="libhead"><div><h1>Pro repertuvar</h1><p>Bir eser seç veya kendi MIDI dosyanı içe aktar.</p></div><label class="import">＋ MIDI ekle<input id="midi" type="file" accept=".mid,.midi,audio/midi,audio/x-midi" multiple></label></div>
-<div class="searchrow"><input id="search" placeholder="Eser ara…" aria-label="Eser ara"><select id="filter"><option value="all">Tüm eserler</option><option value="import">MIDI dosyalarım</option><option value="demo">Teknik egzersiz</option><option value="legacy">Mevcut repertuvar</option></select></div>
-<div id="cards" class="cards"></div><div class="libnote">MIDI dosyaları cihazında işlenir. Yalnızca kullanma hakkın olan dosyaları ekle. Önceki repertuvardaki kısa melodiler, tam eser iddiası olmadan korunmuştur.</div>
-</section>
-</main><div class="piano-wrap" id="piano-wrap"><div id="piano" class="piano"></div></div>
-</div>
-<div id="modal" class="panel" hidden><div id="dialog" class="dialog" role="dialog" aria-modal="true"></div></div><div id="toast" class="toast" hidden></div>
-<script>
-'use strict';
-const $=id=>document.getElementById(id), app=$('app'), stage=$('stage'), piano=$('piano'), canvas=$('canvas'), ctx2=canvas.getContext('2d'), center=$('center');
-const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), colors=['#ff6b6b','#ff8787','#ffa94d','#ffc078','#ffd43b','#69db7c','#8ce99a','#38d9a9','#63e6be','#4dabf7','#74c0fc','#9775fa'];
-const names=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'], tr=['Do','Do#','Re','Re#','Mi','Fa','Fa#','Sol','Sol#','La','La#','Si'];
-const midiName=n=>names[n%12]+(Math.floor(n/12)-1), sol=n=>tr[n%12], black=n=>names[n%12].includes('#'), freq=n=>440*2**((n-69)/12);
-function midiNum(s){const m=/^([A-G]#?)(-?\d+)$/.exec(s);return m?12*(+m[2]+1)+names.indexOf(m[1]):NaN}
-const songs=new Map();
-function addLegacy(id,title,notes){const ev=notes.map(([n,t,d],i)=>({midi:midiNum(n),time:t*.7,duration:d!=null?Math.max(.035,d*.7*.88):Math.min(1.6,Math.max(.15,((notes[i+1]?.[1]??(t+1))-t)*.7*.88)),velocity:.75,track:0}));songs.set(id,{id,title,type:'legacy',notes:ev})}
-function mel(s){let t=0;return s.trim().split(/\s+/).map(v=>{let [n,d]=v.split(':');let out=[/\d$/.test(n)?n:n+'4',t,d?+d:1];t+=d?+d:1;return out})}
-function seq(s){return s.trim().split(/\s+/).map(v=>{const [n,t]=v.split('@');return [n.includes('4')||n.includes('5')||n.includes('6')?n:n+'4',+t]})}
-const legacy=[
-['twinkle','Twinkle Twinkle','C@0 C@1 G@2 G@3 A@4 A@5 G@6 F@8 F@9 E@10 E@11 D@12 D@13 C@14 G@16 G@17 F@18 F@19 E@20 E@21 D@22 G@24 G@25 F@26 F@27 E@28 E@29 D@30 C@32 C@33 G@34 G@35 A@36 A@37 G@38 F@40 F@41 E@42 E@43 D@44 D@45 C@46'],
-['mini_mini','Mini Mini Bir Kuş','G@0 G@1 E@2 G@3 G@4 E@5 C@6 D@8 E@9 F@10 E@11 D@12 C@14 G@16 G@17 A@18 G@19 F@20 E@21 D@22 E@24 F@25 G@26 E@27 D@28 C@30'],
-['happy_bday','İyi Ki Doğdun','C@0 C@0.7 D@1.4 C@2.4 F@3.4 E@4.4 C@6 C@6.7 D@7.4 C@8.4 G@9.4 F@10.4 C@12 C@12.7 C5@13.4 A@14.4 F@15.4 E@16.4 D@17.4 A#@19 A#@19.7 A@20.4 F@21.4 G@22.4 F@23.4'],
-['kardes_yakup','Kardeş Yakup','C@0 D@1 E@2 C@3 C@4 D@5 E@6 C@7 E@8 F@9 G@10 E@12 F@13 G@14 G@16 A@16.5 G@17 F@17.5 E@18 C@19 G@20 A@20.5 G@21 F@21.5 E@22 C@23 C@24 G@25 C@26 C@28 G@29 C@30'],
-['jingle','Jingle Bells','E@0 E@1 E@2 E@3.5 E@4.5 E@5.5 E@7 G@8 C@9 D@10 E@11 F@13 F@14 F@15 F@16 F@17 E@18 E@19 E@20 D@21 D@22 E@23 D@24 G@25.5'],
-['neseye_ovgu','Neşeye Övgü','E@0 E@1 F@2 G@3 G@4 F@5 E@6 D@7 C@8 C@9 D@10 E@11 E@12 D@13.5 D@14.5 E@16 E@17 F@18 G@19 G@20 F@21 E@22 D@23 C@24 C@25 D@26 E@27 D@28 C@29.5 C@30.5'],
-['mardin_kapi','Mardin Kapı Şen Ola','E@0 E@1 F@2 G@3 A@4 G@5 F@6 E@7 D@8 E@9 F@10 E@11 D@12 C@13 E@15 E@16 F@17 G@18 A@19 G@20 F@21 E@22 D@23 E@24 F@25 E@26 C@27.5 C@28.5'],
-['uskudar',"Üsküdar’a Gider İken",'C@0 D@1 E@2 E@3 F@4 E@5 D@6 C@7 D@8 E@9 F@10 E@11 D@12 C@13 E@15 F@16 G@17 G@18 A@19 G@20 F@21 E@22 D@23 E@24 F@25 E@26 D@27 C@28.5'],
-['cokertme','Çökertme','E@0 G@1 A@2 A@3 G@4 F@5 E@6 D@7 E@8 F@9 E@10 D@11 C@12 A@14 A@15 G@16 F@17 E@18 F@19 G@20 E@21 F@22 E@23 D@24 C@25.5'],
-['uzun_ince','Uzun İnce Bir Yoldayım','A@0 A@1 G@2 F@3 E@4 F@5 G@6 E@7 D@8 E@9 F@10 E@11 D@12 A@14 G@15 A@16 B@17 A@18 G@19 F@20 E@21 F@22 E@23 D@24 E@25 D@26.5'],
-['sari_gelin','Sarı Gelin','A@0 B@1 C5@2 B@3 A@4 G@5 A@6 G@7 F@8 E@9 D@10 E@11 A@13 A@14 G@15 F@16 E@17 F@18 G@19 E@20 D@21 E@22 D@23.5'],
-['izmir_marsi','İzmir Marşı','E@0 E@1 F@2 G@3 G@4 A@5 G@6 F@7 E@8 D@9 E@10 C@12 G@14 G@15 A@16 B@17 C5@18 B@19 A@20 G@21 F@22 E@23 D@24 C@25.5'],
-['fur_elise','Für Elise','E5@0 D#5@0.8 E5@1.6 D#5@2.4 E5@3.2 B@4 D5@4.8 C5@5.6 A@6.6 C@8.2 E@9 A@9.8 B@10.8 E@12.4 G#@13.2 B@14 C5@15 E@16.4 E5@17.2 D#5@18 E5@18.8 D#5@19.6 E5@20.4 B@21.2 D5@22 C5@22.8 A@23.8'],
-['turk_marsi','Türk Marşı','B@0 A@0.7 G#@1.4 A@2.1 C5@3 D5@4.2 C5@4.9 B@5.6 C5@6.3 E5@7.2 F5@8.4 E5@9.1 D#5@9.8 E5@10.5 B@11.2 A@11.9 G#@12.6 A@13.3 B@14 A@14.7 G#@15.4 A@16.1 C5@17'],
-['greensleeves','Greensleeves','A@0 C5@1 D5@2 E5@3.2 F5@4 E5@4.8 D5@5.6 B@6.8 G@7.8 A@8.8 B@10 C5@11 A@12.2 A@13 G#@13.8 A@14.6 B@15.8 G#@16.8 E@17.8 A@19 C5@20 D5@21 E5@22.2 F5@23 E5@23.8 D5@24.6 B@25.8 G@26.8 A@27.8']
-];legacy.forEach(([id,t,s])=>addLegacy(id,t,seq(s)));songs.set('daha_dun',{...songs.get('twinkle'),id:'daha_dun',title:'Daha Dün Annemizin'});
-const more=[
-['mary','Mary Had a Little Lamb','E D C D E E E:2 D D D:2 E G G:2 E D C D E E E E D D E D C:2'],
-['london','London Bridge','G:1.5 A:0.5 G F E F G:2 D E F:2 E F G:2 G:1.5 A:0.5 G F E F G:2 D:2 G:2 E C:2'],
-['ali_baba',"Ali Baba’nın Çiftliği",'G G G D E E D:2 B B A A G:3 D G G G D E E D:2 B B A A G:3'],
-['ay_isigi','Au Clair de la Lune','C C C D E:2 D:2 C E D D C:4 C C C D E:2 D:2 C E D D C:4'],
-['ninni','Brahms Ninnisi','E:0.5 E:0.5 G:2 E:0.5 E:0.5 G:2 E:0.5 G:0.5 C5 B:1.5 A:0.5 A G:2 D:0.5 E:0.5 F D D:0.5 E:0.5 F:2 D:0.5 F:0.5 B:0.5 A:0.5 G B C5:2 C:0.5 C:0.5 C5:2 A:0.5 F:0.5 G:2 E:0.5 C:0.5 F G A G:2 C:0.5 C:0.5 C5:2 A:0.5 F:0.5 G:2 E:0.5 C:0.5 F E D C:2'],
-['hot_cross','Hot Cross Buns','E D C:2 E D C:2 C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5 E D C:2'],
-['row_boat','Row Your Boat','C:1.5 C:1.5 C D:.5 E:1.5 E D:.5 E F:.5 G:3 C5:.5 C5:.5 C5:.5 G:.5 G:.5 G:.5 E:.5 E:.5 E:.5 C:.5 C:.5 C:.5 G F:.5 E D:.5 C:3'],
-['saints','When the Saints','C E F G:5 C E F G:5 C E F G:2 E:2 C:2 E:2 D:5 E E D C:3 C E:2 G:2 G F:4 E F G:2 E:2 C:2 D:2 C:4'],
-['susanna','Oh Susanna','C:.5 D:.5 E G G:1.5 A:.5 G E C:1.5 D:.5 E E D C D:2 C:.5 D:.5 E G G:1.5 A:.5 G E C:1.5 D:.5 E E D D C:3'],
-['skip_lou','Skip to My Lou','E E C C E:.5 E:.5 E G:2 D D B B D:.5 D:.5 D F:2 E E C C E:.5 E:.5 E G:2 D E F E D C C:2'],
-['old_man','This Old Man','G E G:2 G E G:2 A G F E D E F:2 E:.5 F:.5 G C C:.5 C:.5 C:.5 D:.5 E:.5 F:.5 G:2 G:.5 D D:.5 F E D C:2'],
-['lightly','Lightly Row','G E E:2 F D D:2 C D E F G G G:2 G E E:2 F D D:2 C E G G C:4'],
-['aunt_rhody','Aunt Rhody','E:1.5 D:.5 C C D:2 D:1.5 F:.5 E D C:2'],
-['avignon',"Sur le Pont d’Avignon",'C C C:2 D D D:2 E F G C D E F D G G G:2 A A A:2 G F E C D E F D C:2'],
-['alouette','Alouette','C:1.5 D:.5 E E D:.5 C:.5 D:.5 E:.5 C G:2 C:1.5 D:.5 E E D:.5 C:.5 D:.5 E:.5 C:3'],
-['merry','We Wish You a Merry Christmas','G C5 C5:.5 D5:.5 C5:.5 B:.5 A A A D5 D5:.5 E5:.5 D5:.5 C5:.5 B G G E5 E5:.5 F5:.5 E5:.5 D5:.5 C5 A G:.5 G:.5 A D5 B C5:2'],
-['silent','Silent Night','G:1.5 A:.5 G E:3 G:1.5 A:.5 G E:3 D5:2 D5 B:3 C5:2 C5 G:3 A:2 A C5:1.5 B:.5 A G:1.5 A:.5 G E:3'],
-['joy','Joy to the World','C5:2 B:1.5 A:.5 G:3 F E:2 D:2 C:3 G A:3 A B:3 B C5:4'],
-['deck','Deck the Halls','G:1.5 F:.5 E D C D E C D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5 C B4 C:2'],
-['grace','Amazing Grace','G C5:2 E5:.5 C5:.5 E5:2 D5 C5:2 A G:2 G C5:2 E5:.5 C5:.5 E5:2 D5 G5:5'],
-['auld','Auld Lang Syne','C F:1.5 F:.5 F A G:1.5 F:.5 G A F:1.5 F:.5 A C5 D5:3 D5 C5:1.5 A:.5 A F G:1.5 F:.5 G A F:1.5 D:.5 D C F:3'],
-['bonnie','My Bonnie','G E5 D5 C5 D5 C5 A G E:3 G E5 D5 C5 C5 B C5 D5:4'],
-['clementine','Clementine','C:.5 C:.5 C G E:.5 E:.5 E C C:.5 E:.5 G G:1.5 F:.5 E D:3'],
-['scarborough','Scarborough Fair','D:2 D A:2 A E:1.5 F:.5 E D:4 A C5 D5:2 C5 A B G A:4'],
-['cancan','Can-Can','C:2 D:.5 F:.5 E:.5 D:.5 G G G:.5 A:.5 E:.5 F:.5 D D D:.5 F:.5 E:.5 D:.5 C:.5 C5:.5 B:.5 A:.5 G:.5 F:.5 E:.5 D:.5'],
-['minuet','Minuet (Sol Majör)','D5 G:.5 A:.5 B:.5 C5:.5 D5 G G E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G G C5 D5:.5 C5:.5 B:.5 A:.5 B C5:.5 B:.5 A:.5 G:.5 F#:.5 G:.5 A:.5 B:.5 G:.5 A:3'],
-['kleine','Eine Kleine Nachtmusik','C5:1.5 G:.5 C5:1.5 G:.5 C5:.5 G:.5 C5:.5 E5:.5 G5:2 F5:1.5 D5:.5 F5:1.5 D5:.5 F5:.5 D5:.5 B:.5 D5:.5 G:2'],
-['danube','Mavi Tuna','C C E G G:3 G5 G5:2 E5 E5:2 C C E G G:3 G5 G5:2 F5 F5:3'],
-['tell','William Tell','G:.25 G:.25 G:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 D5:.5 E5:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 E5:.25 E5:.25 D5:.5 B:.5 G:.5'],
-['morning','Sabah (Grieg)','G E D C D E G E D C D:.5 E:.5 D:.5 E:.5 G E G A E A G E D C:2'],
-['swan','Kuğu Gölü','E5:3 A:.5 B:.5 C5:.5 D5:.5 E5:1.5 C5:.5 E5:1.5 C5:.5 E5:1.5 A:.5 C5:.5 A:.5 F:.5 C5:.5 A:3'],
-['canon','Canon (Pachelbel)','F#5:2 E5:2 D5:2 C#5:2 B:2 A:2 B:2 C#5:2 D5:2 C#5:2 B:2 A:2 G:2 F#:2 G:2 E:2'],
-['largo','Yeni Dünya (Largo)','E:1.5 G:.5 G:2 E:1.5 D:.5 C:2 D E G E D:4 E:1.5 G:.5 G:2 E:1.5 D:.5 C:2 D E D:1.5 C:.5 C:4'],
-['mountain','Dağ Kralının Mağarası','A B C5 D5 E5 C5 E5:2 D#5 B D#5:2 D5 A# D5:2 A B C5 D5 E5 C5 E5 A5 G5 E5 C5 E5 G5:4']
-];more.forEach(([id,t,s])=>addLegacy(id,t,mel(s)));
-function exercise(){const a=[];for(let bar=0;bar<64;bar++){let t=bar*2.35,root=48+[0,3,5,7,2,9,4,0][bar%8];for(let j=0;j<4;j++){let m=root+12+[0,7,2,9,4,11,5,2][(bar*3+j)%8];a.push({midi:m,time:t+j*.46,duration:j===3?.85:.19,velocity:.65+.08*(j%3),track:0});if(bar>=8&&j%2===0)a.push({midi:root,time:t+j*.46,duration:.72,velocity:.55,track:1});if(bar>=24&&j===0)a.push({midi:root+7,time:t,duration:1.55,velocity:.6,track:1});if(bar>=40&&j===2)a.push({midi:m+12,time:t+j*.46,duration:.32,velocity:.65,track:0})}}return a}
-songs.set('exercise',{id:'exercise',title:'Akor & Ritim Egzersizi',type:'demo',notes:exercise()});
-function gameChart(s){return s.notes.map(n=>({...n,time:n.time*760/700,duration:n.duration*760/700}))}
-function duration(ns){return ns.reduce((a,n)=>Math.max(a,n.time+n.duration),0)}
-function clock(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
-function storageGet(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}
-function storageSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
-let toastTimer;function toast(t){$('toast').textContent=t;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3500)}
-function parseMidi(buffer){
- const a=new Uint8Array(buffer),dv=new DataView(buffer);let p=0;const fail=m=>{throw Error(m)};
- function need(n,end=a.length){if(p+n>end)fail('Eksik veya bozuk MIDI dosyası.')}
- function u8(end){need(1,end);return a[p++]}
- function u16(){need(2);let x=dv.getUint16(p);p+=2;return x}
- function u32(){need(4);let x=dv.getUint32(p);p+=4;return x}
- function tag(){need(4);let s=String.fromCharCode(...a.subarray(p,p+4));p+=4;return s}
- function vlq(end){let x=0;for(let i=0;i<4;i++){let b=u8(end);x=x*128+(b&127);if(!(b&128))return x}fail('Geçersiz MIDI zaman verisi.')}
- if(tag()!=='MThd')fail('Bu dosya standart MIDI değil.');const hlen=u32();if(hlen<6)fail('MIDI başlığı bozuk.');need(hlen);const hend=p+hlen,format=u16(),tracks=u16(),division=u16();p=hend;
- if(format>1||!tracks||!division||(division&0x8000))fail('Yalnızca PPQ zamanlı MIDI tip 0 ve 1 desteklenir.');
- let raw=[],tempos=[{tick:0,us:500000}],trackInfo=[];if(tracks>256)fail('Çok fazla MIDI kanalı.');
- for(let ti=0;ti<tracks;ti++){if(tag()!=='MTrk')fail('MIDI kanal başlığı eksik.');const len=u32();need(len);const end=p+len;let tick=0,status=0,open=new Map(),name='Kanal '+(ti+1),count=0;
- while(p<end){tick+=vlq(end);let b=u8(end);if(b<128){if(!status)fail('Geçersiz running status.');p--;b=status}else if(b<240)status=b;
- if(b===255){status=0;const type=u8(end),n=vlq(end);need(n,end);if(type===0x51&&n===3){let us=a[p]*65536+a[p+1]*256+a[p+2];if(us>0)tempos.push({tick,us})}if(type===3&&n){name=new TextDecoder().decode(a.subarray(p,p+n)).slice(0,70)}p+=n;if(type===47){p=end;break}continue}
- if(b===240||b===247){status=0;let n=vlq(end);need(n,end);p+=n;continue}
- if(b>=240)fail('Desteklenmeyen MIDI olayı.');
- const kind=b&240,ch=b&15,x=u8(end),y=(kind===192||kind===208)?0:u8(end);
- if(x>127||y>127)fail('Geçersiz MIDI nota verisi.');
- if(ch===9)continue;
- const key=ch*128+x;
- if(kind===144&&y>0){if(!open.has(key))open.set(key,[]);open.get(key).push({tick,midi:x,velocity:y/127,track:ti,channel:ch})}
- else if(kind===128||(kind===144&&y===0)){const q=open.get(key);if(q&&q.length){const n=q.shift();raw.push({...n,end:Math.max(n.tick+1,tick)});count++;if(raw.length>100000)fail('MIDI dosyası 100.000 notadan büyük.');if(!q.length)open.delete(key)}}
- }
- for(const q of open.values())for(const n of q){raw.push({...n,end:Math.max(n.tick+division/4,tick)});count++}
- trackInfo.push({track:ti,name,count});p=end;
- }
- if(!raw.length)fail('Dosyada çalınabilir (perküsyon dışı) nota yok.');
- tempos.sort((x,y)=>x.tick-y.tick);const map=[];let last={tick:0,us:500000,sec:0};for(const e of tempos){let next={...e,sec:last.sec+(e.tick-last.tick)*last.us/1e6/division};if(map.length&&map.at(-1).tick===e.tick)map[map.length-1]=next;else map.push(next);last=next}
- function seconds(t){let l=0,r=map.length-1;while(l<r){let m=Math.ceil((l+r)/2);if(map[m].tick<=t)l=m;else r=m-1}let e=map[l];return e.sec+(t-e.tick)*e.us/1e6/division}
- const notes=raw.map(n=>({midi:n.midi,time:seconds(n.tick),duration:Math.max(.035,seconds(n.end)-seconds(n.tick)),velocity:n.velocity,track:n.track,channel:n.channel})).sort((a,b)=>a.time-b.time||a.midi-b.midi);
- if(duration(notes)>3600)fail('Bir saatten uzun eserler desteklenmiyor.');return {notes,trackInfo,format};
-}
-let dbPromise;function db(){if(!dbPromise)dbPromise=new Promise((res,rej)=>{const r=indexedDB.open('piyano-pro-v2',1);r.onupgradeneeded=()=>r.result.createObjectStore('songs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});return dbPromise}
-async function dbAction(mode,fn){const d=await db();return new Promise((res,rej)=>{const tx=d.transaction('songs',mode),r=fn(tx.objectStore('songs'));tx.oncomplete=()=>res(r.result);tx.onerror=()=>rej(tx.error);tx.onabort=()=>rej(tx.error)})}
-async function loadImports(){try{const list=await dbAction('readonly',s=>s.getAll());for(const x of list)songs.set(x.id,x);renderLibrary()}catch{}}
-$('midi').onchange=async e=>{for(const file of e.target.files){try{if(file.size>15*1024*1024)throw Error('Dosya 15 MB sınırını aşıyor.');const parsed=parseMidi(await file.arrayBuffer());const id='import-'+(crypto.randomUUID?.()||Date.now()+Math.random());const song={id,title:file.name.replace(/\.midi?$/i,''),type:'import',...parsed};songs.set(id,song);try{await dbAction('readwrite',s=>s.put(song));toast(song.title+' eklendi.')}catch{toast('Eser eklendi; bu oturumdan sonra saklanamayabilir.')} }catch(err){toast(file.name+': '+err.message)}}e.target.value='';renderLibrary()};
-function makeChart(song,level,track='all'){
- let ns=song.notes.filter(n=>track==='all'||n.track===+track).map(n=>({...n})).sort((a,b)=>a.time-b.time||b.midi-a.midi);
- const unique=[];const byPitch=new Map();for(const n of ns){let prev=byPitch.get(n.midi);if(prev&&Math.abs(prev.time-n.time)<.018){prev.duration=Math.max(prev.duration,n.duration);prev.velocity=Math.max(prev.velocity,n.velocity)}else{unique.push(n);byPitch.set(n.midi,n)}}ns=unique;
- if(level!=='extreme'){const groups=[];for(const n of ns){let g=groups.at(-1);if(!g||n.time-g.t>.045){g={t:n.time,notes:[]};groups.push(g)}g.notes.push(n)}const out=[];let last=-Infinity;for(const g of groups){const gap=level==='normal'?.23:.105;if(g.t-last<gap)continue;const sorted=g.notes.sort((a,b)=>b.midi-a.midi);let selected=level==='normal'?[sorted[0]]:sorted.length<=3?sorted:[sorted[0],sorted[1],sorted.at(-1)];out.push(...selected);last=g.t}ns=out}
- const last=new Map();for(const n of ns){let l=last.get(n.midi);if(l&&l.time+l.duration>n.time)l.duration=Math.max(.18,n.time-l.time-.02);last.set(n.midi,n)}
- return ns.sort((a,b)=>a.time-b.time||a.midi-b.midi)
-}
-function pitchRange(ns){let low=127,high=0;for(const n of ns){low=Math.min(low,n.midi);high=Math.max(high,n.midi)}if(low>high)return [60,84];while(black(low)&&low>0)low--;while(black(high)&&high<127)high++;while(high-low<12){if(low>0)low--;if(high<127&&high-low<12)high++}while(black(low)&&low>0)low--;while(black(high)&&high<127)high++;return[low,high]}
-function renderLibrary(){let query=$('search').value.toLocaleLowerCase('tr'),filter=$('filter').value,container=$('cards');container.replaceChildren();let list=[...songs.values()].sort((a,b)=>({import:0,demo:1,legacy:2}[a.type]-{import:0,demo:1,legacy:2}[b.type])||a.title.localeCompare(b.title,'tr'));for(const s of list){if(filter!=='all'&&s.type!==filter||!s.title.toLocaleLowerCase('tr').includes(query))continue;let card=document.createElement('article');card.className='song';let art=document.createElement('div');art.className='art';art.textContent=s.type==='import'?'♬':s.type==='demo'?'⌁':'♪';let info=document.createElement('div');info.className='info';let title=document.createElement('strong');title.textContent=s.title;let sub=document.createElement('small');sub.textContent=clock(duration(s.notes))+' · '+s.notes.length+' nota · '+(s.type==='legacy'?'Melodi':s.type==='demo'?'Egzersiz':'MIDI');info.append(title,sub);let button=document.createElement('button');button.textContent='Seç';button.onclick=()=>openSong(s);card.append(art,info,button);container.append(card)}if(!container.children.length){const p=document.createElement('p');p.className='muted';p.textContent='Eser bulunamadı.';container.append(p)}}
-$('search').oninput=renderLibrary;$('filter').onchange=renderLibrary;
-let previewTimers=[],previewVoices=[],previewGeneration=0,activePreviewBtn=null;
-function stopPreview(){previewGeneration++;previewTimers.forEach(clearTimeout);previewTimers=[];previewVoices.forEach(v=>v.release());previewVoices=[];$('game-listen').textContent='🔊 Dinle';if(activePreviewBtn){activePreviewBtn.textContent='🔊 Dinle';activePreviewBtn=null}let b=$('preview');if(b)b.textContent='🔊 Dinle'}
-function preview(ns,speed,button){if(activePreviewBtn===button&&previewTimers.length){stopPreview();return}unlock();stopPreview();activePreviewBtn=button;const generation=previewGeneration;let index=0,begin=performance.now()+80;button.textContent='■ Durdur';function pump(){if(generation!==previewGeneration)return;let elapsed=(performance.now()-begin)/1000*speed;while(index<ns.length&&ns[index].time<=elapsed+.09*speed){const n=ns[index++],delay=Math.max(0,(n.time-elapsed)/speed);let v=playVoice(n.midi,n.velocity,n.duration/speed,delay,'piano');if(v){previewVoices.push(v);v.onend=()=>{previewVoices=previewVoices.filter(x=>x!==v)}}}if(index>=ns.length&&elapsed>=durationEnd){stopPreview();return}previewTimers=[setTimeout(pump,30)]}let durationEnd=duration(ns)+.15;pump()}
-function openModal(){stopPreview();$('modal').hidden=false;$('dialog').replaceChildren();return $('dialog')}
-function el(tag,txt,cls){let n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n}
-function closeModal(){stopPreview();$('modal').hidden=true}
-function choice(parent,label,options,defaultV){parent.append(el('label',label));let sel=el('select');for(const [v,t] of options){let o=el('option',t);o.value=v;sel.append(o)}sel.value=defaultV;parent.append(sel);return sel}
-function openSong(s){let d=openModal();d.append(el('h2',s.title));let desc=el('p');d.append(desc);
- let track=choice(d,'Nota kaynağı',[['all','Tümü'],...(s.trackInfo||[]).filter(t=>t.count).map(t=>[String(t.track),t.name+' ('+t.count+' nota)'])],'all');
- let level=choice(d,'Zorluk',[['normal','Normal · sadeleştirilmiş tek ses'],['hard','Zor · en fazla 3 eş zamanlı ses'],['extreme','Aşırı · tüm oynanabilir notalar']],'normal');
- let speed=choice(d,'Tempo',[['.5','0,5×'],['.75','0,75×'],['1','1×'],['1.25','1,25×']],'1');
- function update(){let ns=makeChart(s,level.value,track.value),[lo,hi]=pitchRange(ns);desc.textContent=clock(duration(ns)/+speed.value)+' · '+ns.length+' nota · '+midiName(lo)+'–'+midiName(hi)+(hi-lo>36?' · Geniş klavye: yatay ekran önerilir.':'')+(s.type==='legacy'?' · Önceki kısa melodi; süreler yaklaşık.':'')}
- [track,level,speed].forEach(x=>x.onchange=()=>{stopPreview();update()});update();
- let row=el('div',null,'buttons'), learn=el('button','🎓 Öğren','primary'),play=el('button','▶ Oyna','primary'),listen=el('button','🔊 Dinle'),close=el('button','Kapat');listen.id='preview';
- learn.onclick=()=>{closeModal();startPro(s,level.value,+speed.value,'learn',track.value)};play.onclick=()=>{closeModal();startPro(s,level.value,+speed.value,'play',track.value)};listen.onclick=()=>preview(makeChart(s,level.value,track.value),+speed.value,listen);close.onclick=closeModal;row.append(learn,play,listen,close);d.append(row);
- if(s.type==='import'){let del=el('button','MIDI dosyasını kaldır','danger');del.style.marginTop='12px';del.onclick=async()=>{if(!confirm('Bu MIDI eseri cihazındaki kütüphaneden kaldırılsın mı?'))return;try{await dbAction('readwrite',x=>x.delete(s.id))}catch{toast('Kalıcı kayıt silinemedi.');return}songs.delete(s.id);closeModal();renderLibrary()};d.append(del)}}
-let audio=null,master=null,sampleReady=false;const voices=new Set();
-function unlock(){if(!audio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{audio=new AC()}catch{return}master=audio.createDynamicsCompressor();master.threshold.value=-16;master.ratio.value=5;master.connect(audio.destination)}if(audio.state==='suspended')audio.resume().catch(()=>{});if(window.Tone&&Tone.context.state!=='running')Tone.start().catch(()=>{})}
-function playVoice(midi,velocity=.75,len=null,delay=0,inst=$('instrument').value){
- unlock();if(!audio)return null;const t=audio.currentTime+delay;
- let gain=audio.createGain(),filter=audio.createBiquadFilter(),osc=[],ended=false,voice;
- gain.gain.setValueAtTime(.0001,t);let amp=.16*clamp(velocity,.1,1);
- gain.gain.linearRampToValueAtTime(amp,t+.009);filter.type='lowpass';filter.frequency.setValueAtTime(Math.min(8500,freq(midi)*9),t);filter.frequency.exponentialRampToValueAtTime(Math.min(7000,Math.max(400,freq(midi)*2.5)),t+.7);
- let source=null;
- if(inst==='piano'&&sampleReady){try{const key=[...sampleBuffers.keys()].sort((a,b)=>Math.abs(a-midi)-Math.abs(b-midi))[0];source=audio.createBufferSource();source.buffer=sampleBuffers.get(key);source.playbackRate.value=2**((midi-key)/12);source.connect(gain);source.start(t);osc.push(source)}catch{source=null}}
- if(!source){const parts=inst==='organ'?[[1,'sine',.85],[2,'sine',.4],[3,'sine',.14]]:inst==='epiano'?[[1,'sine',1],[2.002,'triangle',.24]]:inst==='synth'?[[1,'sine',1]]:[[1,'triangle',.83],[2,'sine',.33],[3,'sine',.17],[4.006,'sine',.07]];for(const [mul,type,v] of parts){let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq(midi)*mul;g.gain.value=v;o.connect(g).connect(filter);o.start(t);osc.push(o)}filter.connect(gain);if(inst==='piano')gain.gain.exponentialRampToValueAtTime(amp*.25,t+1.2)}
- gain.connect(master);
- function cleanup(){if(ended)return;ended=true;voices.delete(voice);try{gain.disconnect();filter.disconnect();osc.forEach(o=>o.disconnect())}catch{};voice.onend?.()}
- function release(at=audio.currentTime){if(ended)return;let end=Math.max(t+.012,at);try{if(gain.gain.cancelAndHoldAtTime)gain.gain.cancelAndHoldAtTime(end);else{gain.gain.cancelScheduledValues(end);gain.gain.setValueAtTime(Math.max(.0001,gain.gain.value),end)}gain.gain.exponentialRampToValueAtTime(.0001,end+.36);osc.forEach(o=>{try{o.stop(end+.38)}catch{}});clearTimeout(voice.timer);voice.timer=setTimeout(cleanup,Math.max(0,(end-audio.currentTime+.44)*1000))}catch{cleanup()}}
- voice={release,onend:null,timer:null};voices.add(voice);if(voices.size>75){for(const v of voices){if(v!==voice&&!v.stealing){v.stealing=true;v.release();break}}}if(len!=null)release(t+Math.max(.025,len));else voice.timer=setTimeout(()=>release(),20000);return voice
-}
-const sampleBuffers=new Map();
-async function loadSamples(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;unlock();const list=[[48,'C3'],[60,'C4'],[63,'Ds4'],[66,'Fs4'],[69,'A4'],[72,'C5'],[75,'Ds5'],[78,'Fs5'],[81,'A5'],[84,'C6']];await Promise.allSettled(list.map(async ([m,n])=>{const r=await fetch('https://tonejs.github.io/audio/salamander/'+n+'.mp3',{signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error();const b=await audio.decodeAudioData(await r.arrayBuffer());sampleBuffers.set(m,b)}));sampleReady=sampleBuffers.size>=3;if(sampleReady)$('sound').textContent='Akustik piyano örnekleri hazır'}catch{}}
-let sampleAttempt=false;document.addEventListener('pointerdown',()=>{if(!sampleAttempt){sampleAttempt=true;loadSamples()}},{once:true});
-let voiceEnabled=true;
-function voicesList(){if(!window.speechSynthesis)return;let old=$('voice-select').value,all=speechSynthesis.getVoices(),list=all.filter(v=>v.lang.toLowerCase().startsWith('tr'));$('voice-select').replaceChildren();if(!list.length){let o=el('option','Türkçe varsayılan');o.value='';$('voice-select').append(o)}else for(const v of list){let o=el('option',v.name);o.value=v.voiceURI;$('voice-select').append(o)}if([...$('voice-select').options].some(o=>o.value===old))$('voice-select').value=old}
-try{if(window.speechSynthesis){voicesList();speechSynthesis.onvoiceschanged=voicesList}}catch(e){}
-function speak(t){if(!voiceEnabled||!window.speechSynthesis)return;try{speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.rate=.94;u.pitch=1.1;let v=speechSynthesis.getVoices().find(v=>v.voiceURI===$('voice-select').value);if(v)u.voice=v;speechSynthesis.speak(u)}catch{}}
-$('voice').onclick=()=>{voiceEnabled=!voiceEnabled;$('voice').classList.toggle('active',voiceEnabled);if(!voiceEnabled)(()=>{try{window.speechSynthesis?.cancel()}catch{}})()};$('voice-select').onchange=()=>speak('Merhaba! Hazırız.');
-let tab='free',octaves=2,labels=true,keys=new Map(),positions=new Map(),range=[60,84],pointers=new Map(),held=new Map(),run=null,raf=0,recording=false,recStart=0,records=[],recPlaying=false,recTimers=[],recVoices=[];
-function buildKeys(lo=60,hi=octaves===1?72:84){releaseAll();range=[lo,hi];keys.clear();positions.clear();piano.replaceChildren();let whites=[];for(let m=lo;m<=hi;m++)if(!black(m))whites.push(m);if(!whites.length)return;let w=100/whites.length;piano.classList.toggle('dense',whites.length>22);for(let m=lo;m<=hi;m++){let b=black(m),i=whites.filter(n=>n<m).length,c=b?i*w:(i+.5)*w,width=b?w*.63:w;positions.set(m,c/100);let k=el('div',null,'key '+(b?'black':'white'));k.dataset.midi=m;k.style.left=(c-width/2)+'%';k.style.width=width+'%';if(!b){let dot=el('i');dot.style.background=colors[m%12];k.append(dot)}if(labels)k.append(el('span',sol(m)));piano.append(k);keys.set(m,k)}}
-function keyAt(e){let k=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-midi]');return k&&piano.contains(k)?+k.dataset.midi:null}
-function press(m,id){if(!keys.has(m))return;unlock();let h=held.get(m);if(!h){h={ids:new Set(),v:playVoice(m,.82),rec:null};held.set(m,h);keys.get(m).classList.add('pressed');if(recording&&tab==='free'){h.rec={midi:m,time:(performance.now()-recStart)/1000,duration:.2,velocity:.82};records.push(h.rec)}if(tab==='free')speak(sol(m).replace('#',' diyez'));if(run)hit(m);else if(tab==='edu')eduInput(m);else if(tab==='kid')kidInput(m)}h.ids.add(id)}
-function release(m,id){let h=held.get(m);if(!h)return;h.ids.delete(id);if(h.ids.size)return;h.v?.release();if(h.rec)h.rec.duration=Math.max(.04,(performance.now()-recStart)/1000-h.rec.time);held.delete(m);keys.get(m)?.classList.remove('pressed','holding');if(run)releaseHit(m)}
-function releaseAll(){for(const [m,h] of held){h.v?.release();keys.get(m)?.classList.remove('pressed','holding');if(h.rec)h.rec.duration=Math.max(.04,(performance.now()-recStart)/1000-h.rec.time)}held.clear();pointers.clear()}
-piano.addEventListener('pointerdown',e=>{e.preventDefault();let m=keyAt(e);if(m===null)return;pointers.set(e.pointerId,m);piano.setPointerCapture?.(e.pointerId);press(m,e.pointerId)});
-window.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId)||!(tab==='free'||tab==='kid'&&kidMode===0))return;let m=keyAt(e),old=pointers.get(e.pointerId);if(m===old)return;if(old!=null)release(old,e.pointerId);pointers.set(e.pointerId,m);if(m!=null)press(m,e.pointerId)});
-for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>{if(pointers.has(e.pointerId)){release(pointers.get(e.pointerId),e.pointerId);pointers.delete(e.pointerId)}});
-const keymap='awsedftgyhujkolp';window.addEventListener('keydown',e=>{if(e.repeat||/INPUT|SELECT|BUTTON|TEXTAREA/.test(e.target.tagName)||!$('modal').hidden)return;let i=keymap.indexOf(e.key.toLowerCase());if(i>=0&&keys.has(range[0]+i)){e.preventDefault();press(range[0]+i,'kb-'+e.key.toLowerCase())}});window.addEventListener('keyup',e=>{let i=keymap.indexOf(e.key.toLowerCase());if(i>=0)release(range[0]+i,'kb-'+e.key.toLowerCase())});
-window.addEventListener('blur',()=>{if(run)pauseRun(true);else releaseAll()});document.addEventListener('visibilitychange',()=>{if(document.hidden){stopPreview();if(run)pauseRun(true);else releaseAll()}});
-$('octave').onclick=()=>{if(run)endRun(false);stopPreview();octaves=3-octaves;$('octave').textContent=octaves+' Oktav';buildKeys()};$('labels').onclick=()=>{labels=!labels;$('labels').classList.toggle('active',labels);buildKeys(...range)};
-function stopRecPlay(){recTimers.forEach(clearTimeout);recTimers=[];recVoices.forEach(v=>v.release());recVoices=[];recPlaying=false;$('replay').textContent='▶ Oynat';for(const k of keys.values())k.classList.remove('pressed')}
-function stopRecord(){if(!recording)return;for(const h of held.values())if(h.rec)h.rec.duration=Math.max(.04,(performance.now()-recStart)/1000-h.rec.time);recording=false;$('record').textContent='⏺ Kaydet';$('replay').disabled=$('erase').disabled=!records.length}
-$('record').onclick=()=>{if(recording){stopRecord();return}stopRecPlay();records=[];recording=true;recStart=performance.now();$('record').textContent='■ Durdur';$('replay').disabled=$('erase').disabled=true};
-$('replay').onclick=()=>{if(recPlaying){stopRecPlay();return}unlock();recPlaying=true;$('replay').textContent='■ Durdur';for(const n of records){recTimers.push(setTimeout(()=>{let v=playVoice(n.midi,n.velocity,n.duration);if(v)recVoices.push(v);keys.get(n.midi)?.classList.add('pressed');recTimers.push(setTimeout(()=>keys.get(n.midi)?.classList.remove('pressed'),n.duration*1000))},n.time*1000))}recTimers.push(setTimeout(stopRecPlay,(duration(records)+.2)*1000))};$('erase').onclick=()=>{stopRecPlay();records=[];$('replay').disabled=$('erase').disabled=true};
-let feedbackTimer;function feedback(t,good=true){clearTimeout(feedbackTimer);$('feedback').textContent=t;$('feedback').style.color=good?'#ffcf81':'#fa8692';$('feedback').hidden=false;feedbackTimer=setTimeout(()=>$('feedback').hidden=true,480)}
-function hideFeedback(){clearTimeout(feedbackTimer);$('feedback').hidden=true}
-function getNow(){return audio&&audio.state==='running'?audio.currentTime:performance.now()/1000}
-function startPro(song,level,speed,mode,track){const ns=makeChart(song,level,track);if(!ns.length){toast('Bu kanalda nota yok.');return}beginRun({song,ns,level,speed,mode,pro:true})}
-function beginRun(opts){
- stopPreview();stopRecord();stopRecPlay();clearActivity();if(run)endRun(false);unlock();
- const ns=opts.ns.map(n=>({...n,state:'pending',hold:n.duration>=.48&&opts.pro,grade:0}));const [lo,hi]=opts.pro?pitchRange(ns):[60,84];buildKeys(lo,hi);
- app.classList.remove('library-mode');app.classList.toggle('immersive',opts.pro);$('library').hidden=true;center.hidden=true;canvas.hidden=false;$('progress').hidden=!opts.pro;$('prohud').hidden=!opts.pro;
- if(opts.pro){$('hud-title').textContent=opts.song.title;$('pause').textContent='Ⅱ'}else{$('game-start').hidden=true;$('game-stop').hidden=false}
- const by=new Map();for(const n of ns){if(!by.has(n.midi))by.set(n.midi,[]);by.get(n.midi).push(n)}
- run={...opts,notes:ns,by,active:[],spawn:0,judged:0,next:0,time:-2.2,last:getNow(),end:duration(ns),score:0,combo:0,maxCombo:0,perfect:0,good:0,miss:0,wrong:0,holdOk:0,holdFail:0,holds:new Map(),paused:false,wait:false,lastUi:0};
- fitCanvas();updateRunUI();raf=requestAnimationFrame(frame)
-}
-function updateRunUI(){if(!run)return;let r=run,acc=r.judged+r.wrong?Math.round((r.perfect+r.good*.7)/(r.judged+r.wrong)*100):100;
- if(r.pro){$('pscore').textContent=r.score.toLocaleString('tr');$('pcombo').textContent='×'+r.combo;$('pacc').textContent=acc+'%';$('hud-time').textContent=clock(Math.max(0,r.time)/r.speed)+' / '+clock(r.end/r.speed)+' · '+({normal:'Normal',hard:'Zor',extreme:'Aşırı'}[r.level])+' · '+(r.mode==='learn'?'Öğren':'Oyna');$('progress').firstElementChild.style.width=clamp(r.time/r.end*100,0,100)+'%'}
- else{$('gscore').textContent=r.score;$('gcombo').textContent='×'+r.combo;$('gacc').textContent=acc+'%'}}
-function complete(n,grade,holdGood=true){if(!run||n.state==='done'||n.state==='miss')return;let r=run;n.state=grade>0?'done':'miss';n.grade=grade;r.judged++;if(n.hold){if(holdGood&&grade>0)r.holdOk++;else r.holdFail++}if(grade>0){if(grade===2)r.perfect++;else r.good++;r.combo++;r.maxCombo=Math.max(r.combo,r.maxCombo);r.score+=(grade===2?100:60)*Math.min(8,Math.max(1,r.combo));feedback(grade===2?'Mükemmel!':'İyi!')}else{r.miss++;r.combo=0;feedback(n.hold?'Uzun basmayı kaçırdın':'Kaçırdın',false)}updateRunUI()}
-function hit(m){let r=run;if(!r||r.paused)return;let best=null,dist=Infinity;const early=r.pro?.17:1.55,late=r.pro?.17:.32;
- for(const n of r.active){if(n.midi!==m||n.state!=='pending')continue;let d=n.time-r.time;if(d>early*r.speed||d< -late*r.speed)continue;if(Math.abs(d)<dist){dist=Math.abs(d);best=n}}
- if(!best){if(r.time>=0){r.wrong++;r.combo=0;feedback('Yanlış tuş / zaman',false);updateRunUI()}return}
- let grade=(dist<=.095*r.speed||r.mode==='learn')?2:1;
- if(best.hold){best.state='holding';best.grade=grade;best.pressedAt=r.time;best.holdUntil=Math.max(best.time,best.pressedAt)+best.duration*.88;r.holds.set(m,best);keys.get(m)?.classList.add('holding');feedback('Basılı tut')}
- else complete(best,grade)
-}
-function releaseHit(m){let r=run,n=r?.holds.get(m);if(!n)return;r.holds.delete(m);if(r.time>=n.holdUntil-.045*r.speed)complete(n,n.grade,true);else complete(n,0,false)}
-function pauseRun(force=false){if(!run)return;let r=run;if(force&&r.paused)return;if(!r.paused){r.paused=true;for(const [m,n] of r.holds){n.state='pending';n.time=r.time;n.duration=Math.max(.055,(n.holdUntil-r.time)/.88);n.hold=n.duration>.09;keys.get(m)?.classList.remove('holding')}r.holds.clear();r.next=0;releaseAll();$('pause').textContent='▶';feedback('Duraklatıldı');if(!r.pro){toast('Duraklatıldı. Oyun ekranına dokunarak devam et.')}}else{r.paused=false;r.last=getNow();$('pause').textContent='Ⅱ';hideFeedback()}updateRunUI()}
-$('pause').onclick=()=>pauseRun();canvas.addEventListener('pointerdown',()=>{if(run?.paused)pauseRun()});
-$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(app.requestFullscreen)await app.requestFullscreen();else toast('iPhone: yatay çevir veya ana ekrana ekle.')}catch{toast('Bu tarayıcı gerçek tam ekranı desteklemiyor.')}};
-$('pro-exit').onclick=()=>endRun(false);
-function frame(){let r=run;if(!r)return;
- let now=getNow(),delta=Math.max(0,now-r.last);if(delta>2){pauseRun(true);delta=0}r.last=now;
- if(!r.paused){let target=r.time+delta*r.speed;
- if(r.mode==='learn'){while(r.next<r.notes.length&&r.notes[r.next].state!=='pending')r.next++;let n=r.notes[r.next];if(n&&target>n.time){target=Math.max(r.time,n.time);r.wait=true}else r.wait=false}
- r.time=target;
- const ahead=2.2*r.speed;while(r.spawn<r.notes.length&&r.notes[r.spawn].time<=r.time+ahead+.06){r.active.push(r.notes[r.spawn++])}
- for(let i=0;i<r.active.length;i++){let n=r.active[i];if(n.state==='pending'&&r.mode!=='learn'&&r.time>n.time+(r.pro?.17:.32)*r.speed)complete(n,0,false)}
- for(const [m,n] of r.holds){if(r.time>=n.holdUntil){r.holds.delete(m);keys.get(m)?.classList.remove('holding');complete(n,n.grade,true)}}
- r.active=r.active.filter(n=>n.state==='pending'||n.state==='holding');
- if(r.judged>=r.notes.length&&r.time>=r.end-.06){endRun(true);return}
- }
- drawRun(r);if(now-r.lastUi>.08){updateRunUI();r.lastUi=now}raf=requestAnimationFrame(frame)
-}
-let cw=0,ch=0;
-function fitCanvas(){if(canvas.hidden)return;let b=canvas.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);cw=b.width;ch=b.height;if(!cw||!ch)return;canvas.width=Math.round(cw*d);canvas.height=Math.round(ch*d);ctx2.setTransform(d,0,0,d,0,0)}
-function drawRun(r){if(!cw||!ch)return;let g=ctx2,W=cw,H=ch,hitY=H-12,travel=2.2*r.speed,scale=(hitY-2)/travel;
- g.clearRect(0,0,W,H);
- const gradient=g.createLinearGradient(0,0,0,H);gradient.addColorStop(0,'#1b2435');gradient.addColorStop(1,'#0b111c');g.fillStyle=gradient;g.fillRect(0,0,W,H);
- const pRect=piano.getBoundingClientRect(),cRect=canvas.getBoundingClientRect();
- function xFor(m){return pRect.left-cRect.left+(positions.get(m)??.5)*pRect.width}
- let whiteCount=[...keys.keys()].filter(m=>!black(m)).length,rad=clamp(pRect.width/Math.max(whiteCount,1)*.27,3,14);
- g.strokeStyle='#ffffff0b';g.lineWidth=1;for(const [m,k] of keys){if(black(m))continue;let x=xFor(m);g.beginPath();g.moveTo(x,0);g.lineTo(x,hitY);g.stroke()}
- for(const k of keys.values())k.classList.remove('hint');
- for(const n of r.active){let x=xFor(n.midi),y=hitY-(n.time-r.time)*scale;if(y< -30||y>H+30&&n.state!=='holding')continue;let color=r.pro?(black(n.midi)?'#8eb5ff':'#ffca76'):colors[n.midi%12];
- if(n.hold){let tail=hitY-(n.time+n.duration-r.time)*scale;let y1=clamp(tail,-25,hitY),y2=clamp(y,-20,hitY);if(y2>y1){let grad=g.createLinearGradient(0,y1,0,y2);grad.addColorStop(0,color+'22');grad.addColorStop(1,color+'dd');g.fillStyle=grad;g.beginPath();g.roundRect(x-rad*.65,y1,rad*1.3,Math.max(2,y2-y1),rad*.6);g.fill()}}
- if(n.state==='holding')y=hitY;g.fillStyle=color+'33';g.beginPath();g.arc(x,y,rad*1.48,0,Math.PI*2);g.fill();g.fillStyle=color;g.beginPath();g.arc(x,y,rad,0,Math.PI*2);g.fill();
- if(rad>=8){g.fillStyle='#192334';g.font='bold '+Math.max(8,rad*.86)+'px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(sol(n.midi),x,y)}
- if(n.state==='pending'&&n.time-r.time<.38*r.speed)keys.get(n.midi)?.classList.add('hint')
- }
- if(r.pro){g.fillStyle='#b8d3df';g.fillRect(0,hitY,W,2);g.fillStyle='#68e0c322';g.fillRect(0,hitY-7,W,16)}
- if(r.time<0||r.paused||r.wait&&r.mode==='learn'){g.textAlign='center';g.textBaseline='middle';g.font='bold 17px sans-serif';g.fillStyle='#fff';let t=r.paused?'Duraklatıldı · devam etmek için dokun':r.time<0?'Hazır ol… '+Math.ceil(-r.time/r.speed):'Işıklı tuşlara bas';g.fillText(t,W/2,Math.min(25,H*.15))}
-}
-function endRun(finished){const r=run;if(!r)return;run=null;cancelAnimationFrame(raf);releaseAll();for(const k of keys.values())k.classList.remove('hint','holding');hideFeedback();canvas.hidden=true;$('progress').hidden=true;$('prohud').hidden=true;app.classList.remove('immersive');$('game-start').hidden=false;$('game-stop').hidden=true;if(document.fullscreenElement)document.exitFullscreen?.().catch(()=>{});
- if(tab==='pro')showLibrary();else{buildKeys();showCenter('Oyun Modu','Şarkıyı seç, dinle veya başlat.')}
- if(finished){let acc=Math.round((r.perfect+r.good*.7)/Math.max(1,r.notes.length+r.wrong)*100),scores=storageGet('piyano_scores',[]);if(!Array.isArray(scores))scores=[];scores.unshift({song:r.song.title+(r.pro?' (Pro)':''),speed:r.pro?({normal:'Normal',hard:'Zor',extreme:'Aşırı'}[r.level])+' / '+(r.mode==='learn'?'Öğren':'Oyna'):'Oyun',score:r.score,acc,date:new Date().toLocaleDateString('tr-TR')});storageSet('piyano_scores',scores.slice(0,60));
- let d=openModal(),stars=el('div',acc>=90?'★★★':acc>=60?'★★☆':acc>=25?'★☆☆':'☆☆☆','big');d.append(el('h2',r.song.title),stars);let grid=el('div',null,'summarygrid');for(const [k,v] of [['Puan',r.score],['İsabet',acc+'%'],['Mükemmel',r.perfect],['İyi',r.good],['Kaçırılan',r.miss],['Yanlış basış',r.wrong],['En yüksek kombo',r.maxCombo],['Uzun basma',r.holdOk+' / '+(r.holdOk+r.holdFail)]]){let box=el('div',k);box.append(el('b',v));grid.append(box)}d.append(grid);let row=el('div',null,'buttons'),again=el('button','Tekrar oyna','primary'),ok=el('button','Tamam');again.onclick=()=>{closeModal();beginRun({song:r.song,ns:r.ns,level:r.level,speed:r.speed,mode:r.mode,pro:r.pro})};ok.onclick=closeModal;row.append(again,ok);d.append(row)
- }}
-$('game-start').onclick=()=>{let s=songs.get($('game-song').value);if(s)beginRun({song:s,ns:gameChart(s),speed:+$('game-speed').value,mode:'play',level:'normal',pro:false})};
-$('game-stop').onclick=()=>endRun(false);
-$('game-listen').onclick=()=>{if(run)endRun(false);let s=songs.get($('game-song').value);if(s)preview(gameChart(s),+$('game-speed').value,$('game-listen'))};
-window.addEventListener('resize',()=>{fitCanvas();if(run)drawRun(run)});if(typeof ResizeObserver==='function')new ResizeObserver(()=>{fitCanvas();if(run)drawRun(run)}).observe(stage);
-function showCenter(title,sub){center.hidden=false;center.replaceChildren(el('h2',title),el('p',sub))}
-function showLibrary(){app.classList.add('library-mode');center.hidden=true;canvas.hidden=true;$('library').hidden=false;renderLibrary()}
-function changeTab(next){if(run)endRun(false);stopPreview();stopRecPlay();stopRecord();releaseAll();clearActivity();(()=>{try{window.speechSynthesis?.cancel()}catch{}})();hideFeedback();closeModal();
- tab=next;app.classList.remove('library-mode','immersive');stage.classList.toggle('kidstage',next==='kid');$('library').hidden=true;canvas.hidden=true;$('prohud').hidden=true;$('progress').hidden=true;
- for(const n of ['free','game','edu','kid'])$(n+'-tools').hidden=n!==next;
- document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab===next));
- buildKeys();if(next==='free')showCenter('Serbest piyano','Tuşlara dokun, kendi melodini çal veya kaydet.');if(next==='game')showCenter('Oyun Modu','Şarkıyı seç, dinle veya başlat.');if(next==='pro')showLibrary();if(next==='edu')startEdu(eduMode);if(next==='kid')startKid(0)
-}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>changeTab(b.dataset.tab));
-function displayScores(){let d=openModal();d.append(el('h2','🏆 Kayıtlı Skorlar'));let list=storageGet('piyano_scores',[]);if(!Array.isArray(list)||!list.length)d.append(el('p','Henüz kayıtlı skor yok.'));else{let t=el('table',null,'scores'),head=el('tr');for(const c of ['Şarkı','Mod/Hız','Puan','İsabet'])head.append(el('th',c));t.append(head);for(const x of list){let row=el('tr');for(const v of [x.song,x.speed,x.score,x.acc+'%'])row.append(el('td',String(v)));t.append(row)}d.append(t)}let row=el('div',null,'buttons'),del=el('button','Geçmişi temizle','danger'),ok=el('button','Kapat');del.onclick=()=>{if(confirm('Skor geçmişi silinsin mi?')){localStorage.removeItem('piyano_scores');displayScores()}};ok.onclick=closeModal;row.append(del,ok);d.append(row)}
-$('scores').onclick=displayScores;
-let activityTimers=[],eduMode='notes',eduStars=0,eduStreak=0,eduTarget=60,eduSeq=[],eduIdx=0,eduBusy=false;
-let kidMode=0,kidGoals=0,kidWrong=0,kidBusy=false,kidAnswer=null,kidSounds=[],kidGroup=new Set(),kidDone=new Set(storageGet('piyano_stadyum',{}).done||[]),kidPlayers=clamp(storageGet('piyano_stadyum',{}).players||0,0,11);
-const later=(fn,ms)=>activityTimers.push(setTimeout(fn,ms));
-function clearActivity(){activityTimers.forEach(clearTimeout);activityTimers=[];for(const k of keys.values())k.classList.remove('hint');eduBusy=false;kidBusy=false}
-const pool=[60,62,64,65,67,69,71,72],randNote=()=>pool[Math.floor(Math.random()*pool.length)],praise=()=>['Süper!','Aferin!','Tebrikler!','Harikasın!'][Math.floor(Math.random()*4)];
-function noteDemo(m,len=.55){playVoice(m,.75,len);keys.get(m)?.classList.add('hint');later(()=>keys.get(m)?.classList.remove('hint'),len*1000)}
-function eduStats(){$('edu-score').textContent=eduStars+' ⭐ · Seri '+eduStreak}
-function startEdu(mode){clearActivity();eduMode=mode;eduSeq=[];document.querySelectorAll('[data-edu]').forEach(x=>x.classList.toggle('active',x.dataset.edu===mode));eduRound()}
-function eduRound(){clearActivity();eduBusy=false;eduIdx=0;if(eduMode==='notes'){eduTarget=randNote();const words=['Kırmızı','','Turuncu','','Sarı','Yeşil','','Turkuaz','','Mavi','','Mor'];showCenter(words[eduTarget%12]+' · '+sol(eduTarget),'Renkli tuşlardan doğru notayı bul.');center.firstChild.style.color=colors[eduTarget%12];speak(words[eduTarget%12]+' '+sol(eduTarget))}
- else if(eduMode==='ear'){eduTarget=randNote();showCenter('👂 Hangi nota?','Sesi dinle, aynı notayı bul.');speak('Hangi nota?');eduBusy=true;later(()=>{playVoice(eduTarget,.8,.7);eduBusy=false},650)}
- else{if(!eduSeq.length)eduSeq=[randNote()];eduMemory()}}
-function eduMemory(){clearActivity();eduBusy=true;eduIdx=0;showCenter('🧠 Dikkatle izle','Işıklar bitince aynı sırayla bas.');let dots=el('div','○ '.repeat(eduSeq.length),'dots');center.append(dots);eduSeq.forEach((m,i)=>later(()=>noteDemo(m,.42),400+i*690));later(()=>{eduBusy=false;center.firstChild.textContent='Şimdi senin sıran!'},400+eduSeq.length*690)}
-function eduInput(m){if(eduBusy)return;if(eduMode==='memory'){if(m===eduSeq[eduIdx]){eduIdx++;center.lastChild.textContent='● '.repeat(eduIdx)+'○ '.repeat(eduSeq.length-eduIdx);if(eduIdx===eduSeq.length){eduStars+=eduSeq.length;eduStreak++;eduStats();eduBusy=true;feedback('Harikasın! ⭐');speak(praise());eduSeq.push(randNote());later(eduMemory,1050)}}else{eduStreak=0;eduStats();eduBusy=true;feedback('Tekrar deneyelim',false);speak('Bir daha!');later(eduMemory,850)}return}
- if((eduMode==='notes'&&m%12===eduTarget%12)||(eduMode==='ear'&&m===eduTarget)){eduStars++;eduStreak++;eduStats();eduBusy=true;feedback('Harikasın! ⭐');speak(praise());later(eduRound,1100)}else{eduStreak=0;eduStats();feedback('Tekrar dene',false);const sub=center.children[1];if(sub)sub.textContent=m<eduTarget?'Biraz daha sağa 👉':'Biraz daha sola 👈';keys.get(eduTarget)?.classList.add('hint');speak('Tekrar dene')}}
-document.querySelectorAll('[data-edu]').forEach(b=>b.onclick=()=>startEdu(b.dataset.edu));$('edu-repeat').onclick=()=>{if(eduMode==='memory'){if(!eduBusy)eduMemory()}else if(eduMode==='ear')playVoice(eduTarget,.8,.7);else speak(sol(eduTarget))};
-const kidIntro=['Tuşlara bas ve dinle. Solda kalın, sağda ince sesler var.','Sesi dinle. Kalınsa file, inceyse kuşa bas.','İki sesi dinle. Aynı mı, farklı mı?','İki siyah tuşun hemen solundaki tuş Do. Do’yu bul!'];
-function kidHeader(){document.querySelectorAll('[data-kid]').forEach(x=>x.classList.toggle('active',+x.dataset.kid===kidMode));document.querySelector('[data-kid="3"]').textContent=([0,1,2].every(i=>kidDone.has(i))?'🏠':'🔒')+' Do Evi'}
-function startKid(n){if(n===3&&![0,1,2].every(i=>kidDone.has(i))){toast('Önce diğer üç oyunu tamamla.');speak('Önce diğer üç oyunu bitirelim.');return}clearActivity();kidMode=n;kidGoals=0;kidWrong=0;buildKeys(60,n===3?72:84);kidHeader();speak(kidIntro[n]);kidRound(n===0?0:1600)}
-function kidRender(title){showCenter(title,kidIntro[kidMode]);center.append(el('div','⚽'.repeat(kidGoals)+'⚪'.repeat(Math.max(0,5-kidGoals)),'dots'));center.append(el('div',kidPlayers?'👕'.repeat(kidPlayers):'','muted'))}
-function kidAudio(delay=0){kidBusy=true;kidSounds.forEach((m,i)=>later(()=>playVoice(m,.85,.7),delay+i*1000));later(()=>kidBusy=false,delay+Math.max(0,kidSounds.length-1)*1000+700)}
-function kidRound(delay=0){clearActivity();kidWrong=0;kidGroup.clear();kidSounds=[];kidRender(['🎹 Keşfet','👂 İnce mi kalın mı?','👂 Aynı mı?','🏠 Do Evi'][kidMode]);let coin=Math.random()<.5,level=Math.min(2,Math.floor(kidGoals/2));if(kidMode===0){kidBusy=false;return}if(kidMode===3){kidAnswer='do';kidBusy=false;if(kidGoals<3){keys.get(61)?.classList.add('hint');keys.get(63)?.classList.add('hint');if(kidGoals===0)keys.get(60)?.classList.add('hint')}return}
- let list;if(kidMode===1){const pairs=[[36,84],[48,72],[53,69]],p=pairs[level];kidAnswer=coin?'low':'high';kidSounds=[p[coin?0:1]];list=[['low','🐘 Kalın'],['high','🐦 İnce']]}else{kidAnswer=coin?'same':'diff';kidSounds=[60,coin?60:[72,67,64][level]];list=[['same','👯 Aynı'],['diff','🔀 Farklı']]}
- let row=el('div',null,'answers');for(const [v,t] of list){let b=el('button',t);b.dataset.answer=v;b.onclick=()=>kidJudge(v);row.append(b)}center.append(row);kidAudio(delay)}
-function kidJudge(v){if(kidBusy)return;if(v===kidAnswer){kidGoal();return}kidWrong++;feedback('Bir daha!',false);speak('Bir daha dinleyelim.');if(kidWrong>=2){if(kidMode===3)keys.get(60)?.classList.add('hint');else center.querySelector('[data-answer="'+kidAnswer+'"]')?.classList.add('active')}if(kidSounds.length)kidAudio(900)}
-function kidGoal(){kidBusy=true;kidGoals++;feedback('GOOL! ⚽');speak(praise());if(kidGoals>=5){kidDone.add(kidMode);kidPlayers=Math.min(11,kidPlayers+1);storageSet('piyano_stadyum',{done:[...kidDone],players:kidPlayers});kidRender('🏆 Harika!');kidHeader();let b=el('button','🔁 Tekrar','primary');b.onclick=()=>startKid(kidMode);center.append(b);speak('Goool! Takıma yeni bir oyuncu katıldı!')}else{kidRender('⚽ Gol!');later(()=>kidRound(),1100)}}
-function kidInput(m){if(kidBusy)return;if(kidMode===3)kidJudge(m%12===0?'do':'x');else if(kidMode===0){if(m<68)kidGroup.add('low');if(m>76)kidGroup.add('high');if(kidGroup.size===2)kidGoal()}}
-document.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>startKid(+b.dataset.kid));$('kid-repeat').onclick=()=>{if(kidSounds.length&&!kidBusy)kidAudio();else speak(kidIntro[kidMode])};
-for(const s of songs.values()){if(s.type!=='legacy')continue;let op=el('option',s.title);op.value=s.id;$('game-song').append(op)}$('game-song').value='daha_dun';
-try{changeTab('free');renderLibrary();loadImports()}catch(e){console.error(e);center.hidden=false;center.textContent='Başlatma hatası: '+e.message}
-</script>
+  <div class="app">
+    <header>
+      <div class="brand-wrap">
+        <div class="brand">🎹 Piyano</div>
+        <span class="sound-badge" id="sound-badge">Yedek Ses</span>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-free">Serbest</button>
+        <button class="tab-btn" id="tab-game">Oyun Modu</button>
+        <button class="tab-btn" id="tab-pro">⚡ Pro Mod</button>
+        <button class="tab-btn" id="tab-edu">Eğitim</button>
+        <button class="tab-btn" id="tab-kid">⚽ Stadyum</button>
+      </div>
+      <div class="row">
+        <select id="voice-select" title="Türkçe Ses Seçici" aria-label="Türkçe Ses Seçici">
+          <option value="">Ses aranıyor...</option>
+        </select>
+        <button id="voice-toggle-btn" class="active-pill" title="Notaları Türkçe Seslendir">🗣️ Notaları Oku</button>
+        <button id="octave-btn" class="active-pill" title="Klavye Genişliği">2 Oktav</button>
+        <button id="open-scores-btn" title="Skor Tablosu">🏆</button>
+      </div>
+    </header>
 
-<style>
-*{touch-action:manipulation}
-.piano,.piano *,canvas{touch-action:none!important}
-body{-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}
-input{-webkit-user-select:text;user-select:text}
-@supports (-webkit-touch-callout:none){select,input{font-size:16px!important}}
-.cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
-.song{flex-wrap:wrap}
-.song .art{width:64px;height:64px;font-size:30px}
-.song .info{cursor:pointer;min-width:140px}
-.song .stars{color:#ffca76;letter-spacing:2px}
-.song .acts{display:flex;gap:6px;flex-wrap:wrap}
-.song .acts button{border-radius:20px;font-weight:700}
-.song .learn{background:#68e0c3;color:#082820}
-.song .play{background:#ffca76;color:#362100}
-</style>
-<script>
-for (const t of ['gesturestart','gesturechange','gestureend'])
-  document.addEventListener(t, e => e.preventDefault(), {passive:false});
-document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, {passive:false});
-let lastTap = 0;
-document.addEventListener('touchend', e => {
-  const now = Date.now();
-  if (now - lastTap < 320 && !e.target.closest('input,select,textarea')) e.preventDefault();
-  lastTap = now;
-}, {passive:false});
+    <div class="controls" id="free-controls">
+      <div class="row">
+        <select id="inst-select" aria-label="Enstrüman seçimi">
+          <option value="piano">Gerçek Akustik Piyano</option>
+          <option value="epiano">Elektrik Piyano</option>
+          <option value="organ">Org</option>
+          <option value="synth">Yumuşak Synth</option>
+        </select>
+        <button id="toggle-labels" class="active-pill">Notayı Göster</button>
+      </div>
+      <div class="row">
+        <button id="rec-btn">⏺ Kaydet</button>
+        <button id="play-rec-btn" disabled>▶ Oynat</button>
+        <button id="clear-rec-btn" disabled>🗑</button>
+      </div>
+    </div>
 
-const eskiChart = makeChart;
-makeChart = (s, level, track) => {
-  const ns = eskiChart(s, level, track);
-  if (level === 'extreme') return ns;
-  const seen = new Set(), out = [], last = {};
-  for (const n of ns) {
-    let m = n.midi;
-    while (m < 60) m += 12;
-    while (m > 83) m -= 12;
-    const key = m + ':' + Math.round(n.time * 50);
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const dur = Math.max(.22, n.duration * 1.15);
-    const x = {...n, midi: m, duration: dur}, p = last[m];
-    if (p && p.time + p.duration > x.time) p.duration = Math.max(.18, x.time - p.time - .02);
-    last[m] = x; out.push(x);
-  }
-  return out.sort((a,b) => a.time - b.time || a.midi - b.midi);
-};
+    <div class="controls hidden" id="game-controls">
+      <div class="row">
+        <select id="song-select" aria-label="Şarkı seçimi">
+          <optgroup label="Çocuk & Evrensel Melodiler">
+            <option value="daha_dun">Daha Dün Annemizin (Tam)</option>
+            <option value="mini_mini">Mini Mini Bir Kuş (Tam)</option>
+            <option value="twinkle">Twinkle Twinkle (Tam)</option>
+            <option value="happy_bday">İyi Ki Doğdun (Tam)</option>
+            <option value="kardes_yakup">Kardeş Yakup (Tam)</option>
+            <option value="jingle">Jingle Bells (Tam)</option>
+            <option value="neseye_ovgu">Neşeye Övgü (Tam)</option>
+          </optgroup>
+          <optgroup label="Yeni Eklenenler">
+              <option value="hot_cross">Hot Cross Buns</option>
+              <option value="row_boat">Row Your Boat</option>
+              <option value="saints">When the Saints</option>
+              <option value="susanna">Oh Susanna</option>
+              <option value="skip_lou">Skip to My Lou</option>
+              <option value="old_man">This Old Man</option>
+              <option value="lightly">Lightly Row</option>
+              <option value="aunt_rhody">Aunt Rhody</option>
+              <option value="avignon">Sur le Pont d'Avignon</option>
+              <option value="alouette">Alouette</option>
+              <option value="merry">We Wish You a Merry Christmas</option>
+              <option value="silent">Silent Night</option>
+              <option value="joy">Joy to the World</option>
+              <option value="deck">Deck the Halls</option>
+              <option value="grace">Amazing Grace</option>
+              <option value="auld">Auld Lang Syne</option>
+              <option value="bonnie">My Bonnie</option>
+              <option value="clementine">Clementine</option>
+              <option value="scarborough">Scarborough Fair</option>
+              <option value="cancan">Can-Can</option>
+              <option value="minuet">Minuet (Sol Majör)</option>
+              <option value="kleine">Eine Kleine Nachtmusik</option>
+              <option value="danube">Mavi Tuna</option>
+              <option value="tell">William Tell</option>
+              <option value="morning">Sabah (Grieg)</option>
+              <option value="swan">Kuğu Gölü</option>
+              <option value="canon">Canon (Pachelbel)</option>
+              <option value="largo">Yeni Dünya (Largo)</option>
+              <option value="mountain">Dağ Kralının Mağarası</option>
+              <option value="mary">Mary Had a Little Lamb</option>
+              <option value="london">London Bridge</option>
+              <option value="ali_baba">Ali Baba'nın Çiftliği</option>
+              <option value="ay_isigi">Au Clair de la Lune</option>
+              <option value="ninni">Brahms Ninnisi</option>
+            </optgroup>
+          <optgroup label="Türküler & Anonim">
+            <option value="mardin_kapi">Mardin Kapı Şen Ola (Tam)</option>
+            <option value="uskudar">Üsküdar'a Gider İken (Tam)</option>
+            <option value="cokertme">Çökertme (Tam)</option>
+            <option value="uzun_ince">Uzun İnce Bir Yoldayım (Tam)</option>
+            <option value="sari_gelin">Sarı Gelin (Tam)</option>
+            <option value="izmir_marsi">İzmir Marşı (Tam)</option>
+          </optgroup>
+          <optgroup label="Klasik & Evrensel">
+            <option value="fur_elise">Für Elise (Tam)</option>
+            <option value="turk_marsi">Türk Marşı (Tam)</option>
+            <option value="greensleeves">Greensleeves (Tam)</option>
+          </optgroup>
+        </select>
 
-// Sadece seçili kısa şarkılar 50-60 nota aralığına tamamlanır
-const UZAT_HEDEF = {
-  sari_gelin: 56,
-  cokertme: 56,
-  izmir_marsi: 56,
-  uskudar: 56,
-  mardin_kapi: 56,
-  uzun_ince: 56,
-  fur_elise: 60,
-  turk_marsi: 56,
-  greensleeves: 56
-};
-for (const [id, hedef] of Object.entries(UZAT_HEDEF)) {
-  const song = songs.get(id);
-  if (!song || !Array.isArray(song.notes) || !song.notes.length || song.notes.length >= hedef) continue;
-  const base = song.notes;
-  const sonZaman = base.at(-1).time + base.at(-1).duration + .55;
-  const ek = [];
-  let tur = 1;
-  while (base.length + ek.length < hedef) {
-    const kayma = sonZaman * tur;
-    const oktav = tur % 2 === 1 ? 0 : 12;
-    for (const n of base) {
-      if (base.length + ek.length >= hedef) break;
-      ek.push({ ...n, midi: Math.min(88, n.midi + oktav), time: n.time + kayma });
-    }
-    tur++;
-  }
-  song.notes = [...base, ...ek];
-}
+        <select id="speed-select" title="Oyun Hızı" aria-label="Oyun Hızı">
+          <option value="0.45">Daha Yavaş</option>
+          <option value="0.7">Yavaş</option>
+          <option value="1" selected>Normal</option>
+          <option value="1.4">Hızlı</option>
+          <option value="1.9">Daha Hızlı</option>
+        </select>
 
-const KAT = {
-  tekerleme: ['Tekerleme','🧸','#e0703a', 'twinkle mini_mini daha_dun kardes_yakup mary london ali_baba ay_isigi ninni hot_cross row_boat skip_lou old_man lightly aunt_rhody avignon alouette happy_bday'],
-  klasik: ['Klasik','🎼','#6b5bd6', 'neseye_ovgu fur_elise turk_marsi minuet kleine danube tell morning swan canon largo mountain cancan'],
-  noel: ['Noel','🎄','#2e8b57', 'jingle merry silent joy deck'],
-  folklor: ['Folklor','🪕','#b8485a', ''],
-  midi: ['MIDI dosyalarım','🎧','#2f7fa8', ''],
-  egzersiz: ['Egzersiz','⚡','#c0392b', '']
-};
-const katBul = s => s.type === 'import' ? 'midi' : s.type === 'demo' ? 'egzersiz' :
-  Object.keys(KAT).find(k => KAT[k][3].split(' ').includes(s.id)) || 'folklor';
-const ZOR = {normal:'Normal', hard:'Zor', extreme:'Aşırı'};
-const zorBul = s => s.notes.length > 150 ? 'extreme' :
-  s.notes.length > 40 || s.notes.some(n => black(n.midi)) ? 'hard' : 'normal';
+        <button class="listen" id="listen-btn">🔊 Dinle</button>
+        <button class="primary" id="start-game-btn">▶ Başlat</button>
+        <button class="danger hidden" id="stop-game-btn">■ Bitir</button>
+      </div>
 
-$('filter').replaceChildren();
-for (const [v,t] of [['all','Tüm kategoriler'], ...Object.entries(KAT).map(([k,a]) => [k,a[0]])]) {
-  const o = el('option', t); o.value = v; $('filter').append(o);
-}
-const zorSec = el('select');
-for (const [v,t] of [['all','Tüm zorluklar'], ...Object.entries(ZOR)]) {
-  const o = el('option', t); o.value = v; zorSec.append(o);
-}
-$('filter').before(zorSec);
+      <div class="stats">
+        <div class="stat-box"><span>Puan</span><strong id="score-val">0</strong></div>
+        <div class="stat-box"><span>Kombo</span><strong id="combo-val">x0</strong></div>
+        <div class="stat-box"><span>İsabet</span><strong id="acc-val">100%</strong></div>
+      </div>
+    </div>
 
-renderLibrary = function () {
-  const q = $('search').value.toLocaleLowerCase('tr'), box = $('cards');
-  const scores = storageGet('piyano_scores', []);
-  box.replaceChildren();
-  for (const s of [...songs.values()].sort((a,b) => a.title.localeCompare(b.title,'tr'))) {
-    const k = katBul(s), z = zorBul(s);
-    if ($('filter').value !== 'all' && $('filter').value !== k) continue;
-    if (zorSec.value !== 'all' && zorSec.value !== z) continue;
-    if (!s.title.toLocaleLowerCase('tr').includes(q)) continue;
-    const best = Math.max(0, ...(Array.isArray(scores) ? scores : []).filter(x => x.song === s.title + ' (Pro)').map(x => x.acc));
-    const stars = best >= 90 ? 5 : Math.floor(best / 20);
-    const card = el('article', null, 'song'), art = el('div', KAT[k][1], 'art'),
-      info = el('div', null, 'info'), acts = el('div', null, 'acts');
-    art.style.background = KAT[k][2];
-    info.append(el('strong', s.title), el('small', ZOR[z] + ' · ' + s.notes.length + ' nota · ' + clock(duration(s.notes))),
-      el('small', '★'.repeat(stars) + '☆'.repeat(5 - stars), 'stars'));
-    info.onclick = () => openSong(s);
-    const level = () => zorSec.value === 'all' ? z : zorSec.value;
-    const listen = el('button', '🔊 Dinle');
-    listen.onclick = () => preview(makeChart(s, level(), 'all'), 1, listen);
-    const learn = el('button', '🎓 Öğrenmek', 'learn'), play = el('button', '▶ Oyun', 'play');
-    learn.onclick = () => startPro(s, level(), 1, 'learn', 'all');
-    play.onclick = () => startPro(s, level(), 1, 'play', 'all');
-    acts.append(listen, learn, play);
-    card.append(art, info, acts);
-    box.append(card);
-  }
-  if (!box.children.length) box.append(el('p', 'Eser bulunamadı.', 'muted'));
-};
-$('search').oninput = $('filter').onchange = zorSec.onchange = () => { stopPreview(); renderLibrary(); };
-renderLibrary();
-</script>
-</body></html>
+    <div class="controls hidden" id="pro-controls">
+      <div class="row">
+        <select id="pro-song-select" aria-label="Pro Mod şarkı seçimi"></select>
+        <select id="pro-speed-select" aria-label="Pro Mod hız">
+          <option value="0.75">0.75x</option>
+          <option value="1" selected>1x Normal</option>
+          <option value="1.25">1.25x Hızlı</option>
+        </select>
+        <button id="pro-mode-learn" class="active-pill" title="Doğru tuşa basana kadar bekler">🎓 Öğrenme</button>
+        <button id="pro-mode-play" title="Gerçek zamanlı ritim ve kombo">🔥 Profesyonel</button>
+        <button class="primary" id="pro-start-btn">▶ Başlat</button>
+        <button class="danger hidden" id="pro-stop-btn">■ Bitir</button>
+      </div>
+      <div class="stats">
+        <div class="stat-box"><span>Puan</span><strong id="pro-score-val">0</strong></div>
+        <div class="stat-box"><span>Kombo</span><strong id="pro-combo-val">x1</strong></div>
+        <div class="stat-box"><span>Süre</span><strong id="pro-time-val">00:00</strong></div>
+      </div>
+    </div>
+
+    <div class="controls hidden" id="edu-controls">
+      <div class="row">
+        <button class="active-pill" id="edu-mode-notes">🎨 Notaları Tanı</button>
+        <button id="edu-mode-ear">👂 Sesini Bul</button>
+        <button id="edu-mode-memory">🧠 Beni Takip Et</button>
+      </div>
+      <div class="row">
+        <button class="listen" id="edu-replay-btn">🔊 Tekrar Dinle</button>
+        <div class="stats">
+          <div class="stat-box"><span>Yıldız</span><strong id="edu-stars-val">0 ⭐</strong></div>
+          <div class="stat-box"><span>Seri</span><strong id="edu-streak-val">0</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls hidden" id="kid-controls">
+      <div class="row">
+        <button data-act="0">🎹 Keşfet</button>
+        <button data-act="1">🐘 İnce-Kalın</button>
+        <button data-act="2">👯 Aynı mı?</button>
+        <button data-act="3">🔒 Do Evi</button>
+      </div>
+      <button class="listen" id="kid-replay">🔊 Tekrar</button>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="pro-progress-wrap hidden" id="pro-progress-wrap">
+        <div class="pro-progress-bar" id="pro-progress-bar"></div>
+      </div>
+      <div class="pro-time-badge hidden" id="pro-time-badge">00:00</div>
+      <div class="pro-hit-line hidden" id="pro-hit-line"></div>
+
+      <div class="stage-hint" id="stage-hint">
+        Gerçek piyano sesiyle serbest çalabilir, <strong>Oyun Modu</strong>'nda şarkı öğrenebilir veya <strong>Eğitim</strong>'de çocuk etkinliklerini oynayabilirsiniz.
+      </div>
+      <div class="kid-panel hidden" id="kid-panel">
+        <div class="kid-big" id="kid-icon">⚽</div>
+        <div class="kid-big" id="kid-balls"></div>
+        <div class="kid-answers" id="kid-answers"></div>
+        <div class="kid-team" id="kid-team"></div>
+      </div>
+      <div class="edu-panel hidden" id="edu-panel">
+        <div class="edu-badge" id="edu-badge">🎨 Notaları Tanı</div>
+        <div class="edu-prompt" id="edu-prompt">Hazır mısın?</div>
+        <div class="edu-sub" id="edu-sub">Aşağıdaki renkli tuşlardan doğru olanına bas!</div>
+        <div class="edu-seq-dots hidden" id="edu-seq-dots"></div>
+      </div>
+    </div>
+
+    <div class="piano-wrap">
+      <div class="piano" id="piano"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="scores-modal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>🏆 Kayıtlı Skorlar</h3>
+        <button id="close-scores-btn">Kapat</button>
+      </div>
+      <div id="scores-content"></div>
+      <div style="margin-top:12px;text-align:right;">
+        <button class="danger" id="clear-scores-btn">Geçmişi Temizle</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="summary-modal">
+    <div class="modal" style="text-align:center;">
+      <h3 id="summary-title">Harika İş!</h3>
+      <div id="summary-stars" style="font-size:32px;margin:8px 0;">⭐⭐⭐</div>
+      <p id="summary-stats" style="font-size:14px;color:var(--muted);line-height:1.6;"></p>
+      <button class="primary" id="close-summary-btn" style="margin-top:10px;width:100%;">Tamam</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // iPhone Safari zoom, pinch ve çift dokunma engeli
+      ['gesturestart', 'gesturechange', 'gestureend'].forEach(evt =>
+        document.addEventListener(evt, e => e.preventDefault(), { passive: false })
+      );
+      document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+      document.addEventListener('touchstart', e => {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+      document.addEventListener('touchmove', e => {
+        if ((e.touches && e.touches.length > 1) || (typeof e.scale === 'number' && e.scale !== 1)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // ---------------------------------------------------------
+      // 1. NOTA VERİLERİ & TÜM ŞARKILAR
+      // ---------------------------------------------------------
+      const ALL_NOTES = [
+        { n: 'C4', l: 'Do', f: 261.63, b: false, c: '#ff6b6b', colorName: 'Kırmızı' },
+        { n: 'C#4', l: 'Do#', f: 277.18, b: true, c: '#ff8787', colorName: 'Kırmızı' },
+        { n: 'D4', l: 'Re', f: 293.66, b: false, c: '#ffa94d', colorName: 'Turuncu' },
+        { n: 'D#4', l: 'Re#', f: 311.13, b: true, c: '#ffc078', colorName: 'Turuncu' },
+        { n: 'E4', l: 'Mi', f: 329.63, b: false, c: '#ffd43b', colorName: 'Sarı' },
+        { n: 'F4', l: 'Fa', f: 349.23, b: false, c: '#69db7c', colorName: 'Yeşil' },
+        { n: 'F#4', l: 'Fa#', f: 369.99, b: true, c: '#8ce99a', colorName: 'Yeşil' },
+        { n: 'G4', l: 'Sol', f: 392.00, b: false, c: '#38d9a9', colorName: 'Turkuaz' },
+        { n: 'G#4', l: 'Sol#', f: 415.30, b: true, c: '#63e6be', colorName: 'Turkuaz' },
+        { n: 'A4', l: 'La', f: 440.00, b: false, c: '#4dabf7', colorName: 'Mavi' },
+        { n: 'A#4', l: 'La#', f: 466.16, b: true, c: '#74c0fc', colorName: 'Mavi' },
+        { n: 'B4', l: 'Si', f: 493.88, b: false, c: '#9775fa', colorName: 'Mor' },
+        { n: 'C5', l: 'Do', f: 523.25, b: false, c: '#ff6b6b', colorName: 'Kırmızı' },
+        { n: 'C#5', l: 'Do#', f: 554.37, b: true, c: '#ff8787', colorName: 'Kırmızı' },
+        { n: 'D5', l: 'Re', f: 587.33, b: false, c: '#ffa94d', colorName: 'Turuncu' },
+        { n: 'D#5', l: 'Re#', f: 622.25, b: true, c: '#ffc078', colorName: 'Turuncu' },
+        { n: 'E5', l: 'Mi', f: 659.25, b: false, c: '#ffd43b', colorName: 'Sarı' },
+        { n: 'F5', l: 'Fa', f: 698.46, b: false, c: '#69db7c', colorName: 'Yeşil' },
+        { n: 'F#5', l: 'Fa#', f: 739.99, b: true, c: '#8ce99a', colorName: 'Yeşil' },
+        { n: 'G5', l: 'Sol', f: 783.99, b: false, c: '#38d9a9', colorName: 'Turkuaz' },
+        { n: 'G#5', l: 'Sol#', f: 830.61, b: true, c: '#63e6be', colorName: 'Turkuaz' },
+        { n: 'A5', l: 'La', f: 880.00, b: false, c: '#4dabf7', colorName: 'Mavi' },
+        { n: 'A#5', l: 'La#', f: 932.33, b: true, c: '#74c0fc', colorName: 'Mavi' },
+        { n: 'B5', l: 'Si', f: 987.77, b: false, c: '#9775fa', colorName: 'Mor' },
+        { n: 'C6', l: 'Do', f: 1046.50, b: false, c: '#ff6b6b', colorName: 'Kırmızı' }
+      ];
+
+      const NOTE_MAP = Object.fromEntries(ALL_NOTES.map(x => [x.n, x]));
+      const EDU_WHITE_POOL = ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+
+      const SONGS = {
+        daha_dun: { title: 'Daha Dün Annemizin', notes: [
+          ['C4',0],['D4',1],['E4',2],['C4',3],['C4',4],['D4',5],['E4',6],['C4',7],
+          ['E4',8],['F4',9],['G4',10],['E4',12],['F4',13],['G4',14],
+          ['G4',16],['A4',16.5],['G4',17],['F4',17.5],['E4',18],['C4',19],
+          ['G4',20],['A4',20.5],['G4',21],['F4',21.5],['E4',22],['C4',23],
+          ['C4',24],['G4',25],['C4',26],['C4',28],['G4',29],['C4',30]
+        ]},
+        mini_mini: { title: 'Mini Mini Bir Kuş', notes: [
+          ['G4',0],['G4',1],['E4',2],['G4',3],['G4',4],['E4',5],['C4',6],
+          ['D4',8],['E4',9],['F4',10],['E4',11],['D4',12],['C4',14],
+          ['G4',16],['G4',17],['A4',18],['G4',19],['F4',20],['E4',21],['D4',22],
+          ['E4',24],['F4',25],['G4',26],['E4',27],['D4',28],['C4',30]
+        ]},
+        twinkle: { title: 'Twinkle Twinkle', notes: [
+          ['C4',0],['C4',1],['G4',2],['G4',3],['A4',4],['A4',5],['G4',6],
+          ['F4',8],['F4',9],['E4',10],['E4',11],['D4',12],['D4',13],['C4',14],
+          ['G4',16],['G4',17],['F4',18],['F4',19],['E4',20],['E4',21],['D4',22],
+          ['G4',24],['G4',25],['F4',26],['F4',27],['E4',28],['E4',29],['D4',30],
+          ['C4',32],['C4',33],['G4',34],['G4',35],['A4',36],['A4',37],['G4',38],
+          ['F4',40],['F4',41],['E4',42],['E4',43],['D4',44],['D4',45],['C4',46]
+        ]},
+        happy_bday: { title: 'İyi Ki Doğdun', notes: [
+          ['C4',0],['C4',0.7],['D4',1.4],['C4',2.4],['F4',3.4],['E4',4.4],
+          ['C4',6],['C4',6.7],['D4',7.4],['C4',8.4],['G4',9.4],['F4',10.4],
+          ['C4',12],['C4',12.7],['C5',13.4],['A4',14.4],['F4',15.4],['E4',16.4],['D4',17.4],
+          ['A#4',19],['A#4',19.7],['A4',20.4],['F4',21.4],['G4',22.4],['F4',23.4]
+        ]},
+        kardes_yakup: { title: 'Kardeş Yakup', notes: [
+          ['C4',0],['D4',1],['E4',2],['C4',3],['C4',4],['D4',5],['E4',6],['C4',7],
+          ['E4',8],['F4',9],['G4',10],['E4',12],['F4',13],['G4',14],
+          ['G4',16],['A4',16.5],['G4',17],['F4',17.5],['E4',18],['C4',19],
+          ['G4',20],['A4',20.5],['G4',21],['F4',21.5],['E4',22],['C4',23],
+          ['C4',24],['G4',25],['C4',26],['C4',28],['G4',29],['C4',30]
+        ]},
+        jingle: { title: 'Jingle Bells', notes: [
+          ['E4',0],['E4',1],['E4',2],['E4',3.5],['E4',4.5],['E4',5.5],
+          ['E4',7],['G4',8],['C4',9],['D4',10],['E4',11],
+          ['F4',13],['F4',14],['F4',15],['F4',16],['F4',17],['E4',18],['E4',19],
+          ['E4',20],['D4',21],['D4',22],['E4',23],['D4',24],['G4',25.5]
+        ]},
+        neseye_ovgu: { title: 'Neşeye Övgü', notes: [
+          ['E4',0],['E4',1],['F4',2],['G4',3],['G4',4],['F4',5],['E4',6],['D4',7],
+          ['C4',8],['C4',9],['D4',10],['E4',11],['E4',12],['D4',13.5],['D4',14.5],
+          ['E4',16],['E4',17],['F4',18],['G4',19],['G4',20],['F4',21],['E4',22],['D4',23],
+          ['C4',24],['C4',25],['D4',26],['E4',27],['D4',28],['C4',29.5],['C4',30.5]
+        ]},
+        mardin_kapi: { title: 'Mardin Kapı Şen Ola', notes: [
+          ['E4',0],['E4',1],['F4',2],['G4',3],['A4',4],['G4',5],['F4',6],['E4',7],
+          ['D4',8],['E4',9],['F4',10],['E4',11],['D4',12],['C4',13],
+          ['E4',15],['E4',16],['F4',17],['G4',18],['A4',19],['G4',20],['F4',21],['E4',22],
+          ['D4',23],['E4',24],['F4',25],['D4',26],['C4',27.5],['C4',28.5]
+        ]},
+        uskudar: { title: "Üsküdar'a Gider İken", notes: [
+          ['C4',0],['D4',1],['E4',2],['E4',3],['F4',4],['E4',5],['D4',6],['C4',7],
+          ['D4',8],['E4',9],['F4',10],['E4',11],['D4',12],['C4',13],
+          ['E4',15],['F4',16],['G4',17],['G4',18],['A4',19],['G4',20],['F4',21],['E4',22],
+          ['D4',23],['E4',24],['F4',25],['E4',26],['D4',27],['C4',28.5]
+        ]},
+        cokertme: { title: 'Çökertme', notes: [
+          ['E4',0],['G4',1],['A4',2],['A4',3],['G4',4],['F4',5],['E4',6],['D4',7],
+          ['E4',8],['F4',9],['E4',10],['D4',11],['C4',12],
+          ['A4',14],['A4',15],['G4',16],['F4',17],['E4',18],['F4',19],['G4',20],
+          ['E4',21],['F4',22],['E4',23],['D4',24],['C4',25.5]
+        ]},
+        uzun_ince: { title: 'Uzun İnce Bir Yoldayım', notes: [
+          ['A4',0],['A4',1],['G4',2],['F4',3],['E4',4],['F4',5],['G4',6],['E4',7],
+          ['D4',8],['E4',9],['F4',10],['E4',11],['D4',12],
+          ['A4',14],['G4',15],['A4',16],['B4',17],['A4',18],['G4',19],['F4',20],
+          ['E4',21],['F4',22],['E4',23],['D4',24],['E4',25],['D4',26.5]
+        ]},
+        sari_gelin: { title: 'Sarı Gelin', notes: [
+          ['A4',0],['B4',1],['C5',2],['B4',3],['A4',4],['G4',5],['A4',6],['G4',7],
+          ['F4',8],['E4',9],['D4',10],['E4',11],
+          ['A4',13],['A4',14],['G4',15],['F4',16],['E4',17],['F4',18],['G4',19],
+          ['E4',20],['D4',21],['E4',22],['D4',23.5]
+        ]},
+        izmir_marsi: { title: 'İzmir Marşı', notes: [
+          ['E4',0],['E4',1],['F4',2],['G4',3],['G4',4],['A4',5],['G4',6],['F4',7],
+          ['E4',8],['D4',9],['E4',10],['C4',12],
+          ['G4',14],['G4',15],['A4',16],['B4',17],['C5',18],['B4',19],['A4',20],
+          ['G4',21],['F4',22],['E4',23],['D4',24],['C4',25.5]
+        ]},
+        fur_elise: { title: 'Für Elise', notes: [
+          ['E5',0],['D#5',0.8],['E5',1.6],['D#5',2.4],['E5',3.2],['B4',4],['D5',4.8],['C5',5.6],['A4',6.6],
+          ['C4',8.2],['E4',9],['A4',9.8],['B4',10.8],
+          ['E4',12.4],['G#4',13.2],['B4',14],['C5',15],
+          ['E4',16.4],['E5',17.2],['D#5',18],['E5',18.8],['D#5',19.6],['E5',20.4],['B4',21.2],['D5',22],['C5',22.8],['A4',23.8]
+        ]},
+        turk_marsi: { title: 'Türk Marşı', notes: [
+          ['B4',0],['A4',0.7],['G#4',1.4],['A4',2.1],['C5',3],
+          ['D5',4.2],['C5',4.9],['B4',5.6],['C5',6.3],['E5',7.2],
+          ['F5',8.4],['E5',9.1],['D#5',9.8],['E5',10.5],['B4',11.2],['A4',11.9],['G#4',12.6],['A4',13.3],['B4',14],['A4',14.7],['G#4',15.4],['A4',16.1],['C5',17]
+        ]},
+        greensleeves: { title: 'Greensleeves', notes: [
+          ['A4',0],['C5',1],['D5',2],['E5',3.2],['F5',4],['E5',4.8],['D5',5.6],['B4',6.8],['G4',7.8],['A4',8.8],
+          ['B4',10],['C5',11],['A4',12.2],['A4',13],['G#4',13.8],['A4',14.6],['B4',15.8],['G#4',16.8],['E4',17.8],
+          ['A4',19],['C5',20],['D5',21],['E5',22.2],['F5',23],['E5',23.8],['D5',24.6],['B4',25.8],['G4',26.8],['A4',27.8]
+        ]}
+      };
+
+      function mel(text) {
+        let beat = 0;
+        return text.trim().split(/\s+/).map(t => {
+          const [n, d] = t.split(':');
+          const item = [n + (n.length && /\d$/.test(n) ? '' : '4'), beat];
+          beat += d ? parseFloat(d) : 1;
+          return item;
+        });
+      }
+      Object.assign(SONGS, {
+        mary: { title: 'Mary Had a Little Lamb', notes: mel('E D C D E E E:2 D D D:2 E G G:2 E D C D E E E E D D E D C:2') },
+        london: { title: 'London Bridge', notes: mel('G:1.5 A:0.5 G F E F G:2 D E F:2 E F G:2 G:1.5 A:0.5 G F E F G:2 D:2 G:2 E C:2') },
+        ali_baba: { title: "Ali Baba'nın Çiftliği", notes: mel('G G G D E E D:2 B B A A G:3 D G G G D E E D:2 B B A A G:3') },
+        ay_isigi: { title: 'Au Clair de la Lune', notes: mel('C C C D E:2 D:2 C E D D C:4 C C C D E:2 D:2 C E D D C:4') },
+        ninni: { title: 'Brahms Ninnisi', notes: mel('E:0.5 E:0.5 G:2 E:0.5 E:0.5 G:2 E:0.5 G:0.5 C5 B:1.5 A:0.5 A G:2 D:0.5 E:0.5 F D D:0.5 E:0.5 F:2 D:0.5 F:0.5 B:0.5 A:0.5 G B C5:2 C:0.5 C:0.5 C5:2 A:0.5 F:0.5 G:2 E:0.5 C:0.5 F G A G:2 C:0.5 C:0.5 C5:2 A:0.5 F:0.5 G:2 E:0.5 C:0.5 F E D C:2') }
+      });
+
+      Object.assign(SONGS, {
+        hot_cross: { title: 'Hot Cross Buns', notes: mel('E D C:2 E D C:2 C:.5 C:.5 C:.5 C:.5 D:.5 D:.5 D:.5 D:.5 E D C:2') },
+        row_boat: { title: 'Row Your Boat', notes: mel('C:1.5 C:1.5 C D:.5 E:1.5 E D:.5 E F:.5 G:3 C5:.5 C5:.5 C5:.5 G:.5 G:.5 G:.5 E:.5 E:.5 E:.5 C:.5 C:.5 C:.5 G F:.5 E D:.5 C:3') },
+        saints: { title: 'When the Saints', notes: mel('C E F G:5 C E F G:5 C E F G:2 E:2 C:2 E:2 D:5 E E D C:3 C E:2 G:2 G F:4 E F G:2 E:2 C:2 D:2 C:4') },
+        susanna: { title: 'Oh Susanna', notes: mel('C:.5 D:.5 E G G:1.5 A:.5 G E C:1.5 D:.5 E E D C D:2 C:.5 D:.5 E G G:1.5 A:.5 G E C:1.5 D:.5 E E D D C:3') },
+        skip_lou: { title: 'Skip to My Lou', notes: mel('E E C C E:.5 E:.5 E G:2 D D B B D:.5 D:.5 D F:2 E E C C E:.5 E:.5 E G:2 D E F E D C C:2') },
+        old_man: { title: 'This Old Man', notes: mel('G E G:2 G E G:2 A G F E D E F:2 E:.5 F:.5 G C C:.5 C:.5 C:.5 D:.5 E:.5 F:.5 G:2 G:.5 D D:.5 F E D C:2') },
+        lightly: { title: 'Lightly Row', notes: mel('G E E:2 F D D:2 C D E F G G G:2 G E E:2 F D D:2 C E G G C:4') },
+        aunt_rhody: { title: 'Aunt Rhody', notes: mel('E:1.5 D:.5 C C D:2 D:1.5 F:.5 E D C:2') },
+        avignon: { title: "Sur le Pont d'Avignon", notes: mel('C C C:2 D D D:2 E F G C D E F D G G G:2 A A A:2 G F E C D E F D C:2') },
+        alouette: { title: 'Alouette', notes: mel('C:1.5 D:.5 E E D:.5 C:.5 D:.5 E:.5 C G:2 C:1.5 D:.5 E E D:.5 C:.5 D:.5 E:.5 C:3') },
+        merry: { title: 'We Wish You a Merry Christmas', notes: mel('G C5 C5:.5 D5:.5 C5:.5 B:.5 A A A D5 D5:.5 E5:.5 D5:.5 C5:.5 B G G E5 E5:.5 F5:.5 E5:.5 D5:.5 C5 A G:.5 G:.5 A D5 B C5:2') },
+        silent: { title: 'Silent Night', notes: mel('G:1.5 A:.5 G E:3 G:1.5 A:.5 G E:3 D5:2 D5 B:3 C5:2 C5 G:3 A:2 A C5:1.5 B:.5 A G:1.5 A:.5 G E:3') },
+        joy: { title: 'Joy to the World', notes: mel('C5:2 B:1.5 A:.5 G:3 F E:2 D:2 C:3 G A:3 A B:3 B C5:4') },
+        deck: { title: 'Deck the Halls', notes: mel('G:1.5 F:.5 E D C D E C D:.5 E:.5 F:.5 D:.5 E:1.5 D:.5 C B4 C:2') },
+        grace: { title: 'Amazing Grace', notes: mel('G C5:2 E5:.5 C5:.5 E5:2 D5 C5:2 A G:2 G C5:2 E5:.5 C5:.5 E5:2 D5 G5:5') },
+        auld: { title: 'Auld Lang Syne', notes: mel('C F:1.5 F:.5 F A G:1.5 F:.5 G A F:1.5 F:.5 A C5 D5:3 D5 C5:1.5 A:.5 A F G:1.5 F:.5 G A F:1.5 D:.5 D C F:3') },
+        bonnie: { title: 'My Bonnie', notes: mel('G E5 D5 C5 D5 C5 A G E:3 G E5 D5 C5 C5 B C5 D5:4') },
+        clementine: { title: 'Clementine', notes: mel('C:.5 C:.5 C G E:.5 E:.5 E C C:.5 E:.5 G G:1.5 F:.5 E D:3') },
+        scarborough: { title: 'Scarborough Fair', notes: mel('D:2 D A:2 A E:1.5 F:.5 E D:4 A C5 D5:2 C5 A B G A:4') },
+        cancan: { title: 'Can-Can', notes: mel('C:2 D:.5 F:.5 E:.5 D:.5 G G G:.5 A:.5 E:.5 F:.5 D D D:.5 F:.5 E:.5 D:.5 C:.5 C5:.5 B:.5 A:.5 G:.5 F:.5 E:.5 D:.5') },
+        minuet: { title: 'Minuet (Sol Majör)', notes: mel('D5 G:.5 A:.5 B:.5 C5:.5 D5 G G E5 C5:.5 D5:.5 E5:.5 F#5:.5 G5 G G C5 D5:.5 C5:.5 B:.5 A:.5 B C5:.5 B:.5 A:.5 G:.5 F#:.5 G:.5 A:.5 B:.5 G:.5 A:3') },
+        kleine: { title: 'Eine Kleine Nachtmusik', notes: mel('C5:1.5 G:.5 C5:1.5 G:.5 C5:.5 G:.5 C5:.5 E5:.5 G5:2 F5:1.5 D5:.5 F5:1.5 D5:.5 F5:.5 D5:.5 B:.5 D5:.5 G:2') },
+        danube: { title: 'Mavi Tuna', notes: mel('C C E G G:3 G5 G5:2 E5 E5:2 C C E G G:3 G5 G5:2 F5 F5:3') },
+        tell: { title: 'William Tell', notes: mel('G:.25 G:.25 G:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 D5:.5 E5:.5 G:.25 G:.25 G:.5 G:.25 G:.25 C5:.5 E5:.25 E5:.25 D5:.5 B:.5 G:.5') },
+        morning: { title: 'Sabah (Grieg)', notes: mel('G E D C D E G E D C D:.5 E:.5 D:.5 E:.5 G E G A E A G E D C:2') },
+        swan: { title: 'Kuğu Gölü', notes: mel('E5:3 A:.5 B:.5 C5:.5 D5:.5 E5:1.5 C5:.5 E5:1.5 C5:.5 E5:1.5 A:.5 C5:.5 A:.5 F:.5 C5:.5 A:3') },
+        canon: { title: 'Canon (Pachelbel)', notes: mel('F#5:2 E5:2 D5:2 C#5:2 B:2 A:2 B:2 C#5:2 D5:2 C#5:2 B:2 A:2 G:2 F#:2 G:2 E:2') },
+        largo: { title: 'Yeni Dünya (Largo)', notes: mel('E:1.5 G:.5 G:2 E:1.5 D:.5 C:2 D E G E D:4 E:1.5 G:.5 G:2 E:1.5 D:.5 C:2 D E D:1.5 C:.5 C:4') },
+        mountain: { title: 'Dağ Kralının Mağarası', notes: mel('A B C5 D5 E5 C5 E5:2 D#5 B D#5:2 D5 A# D5:2 A B C5 D5 E5 C5 E5 A5 G5 E5 C5 E5 G5:4') },
+      });
+
+      const proSongSelect = document.getElementById('pro-song-select');
+      Object.entries(SONGS).forEach(([key, val]) => {
+        const opt = document.createElement('option');
+        opt.value = key;
+        opt.textContent = val.title;
+        proSongSelect.appendChild(opt);
+      });
+
+      // ---------------------------------------------------------
+      // 2. SES MOTORU
+      // ---------------------------------------------------------
+      let audioCtx = null;
+      let pianoSampler = null;
+      let samplerLoaded = false;
+      const soundBadge = document.getElementById('sound-badge');
+
+      function getAudioCtx() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function unlockAudio() {
+        getAudioCtx();
+        if (typeof Tone !== 'undefined' && Tone.context && Tone.context.state !== 'running') {
+          Tone.start().catch(() => {});
+        }
+      }
+
+      try {
+        if (typeof Tone !== 'undefined' && Tone.Sampler) {
+          pianoSampler = new Tone.Sampler({
+            urls: {
+              C4: 'C4.mp3', 'D#4': 'Ds4.mp3', 'F#4': 'Fs4.mp3', A4: 'A4.mp3',
+              C5: 'C5.mp3', 'D#5': 'Ds5.mp3', 'F#5': 'Fs5.mp3', A5: 'A5.mp3', C6: 'C6.mp3'
+            },
+            baseUrl: 'https://tonejs.github.io/audio/salamander/',
+            onload: () => {
+              samplerLoaded = true;
+              if (soundBadge) {
+                soundBadge.textContent = 'Gerçek Piyano Hazır';
+                soundBadge.classList.add('ready');
+              }
+            }
+          }).toDestination();
+        }
+      } catch (e) { samplerLoaded = false; }
+
+      function playFallbackSynth(freq, inst) {
+        const ctx = getAudioCtx();
+        const now = ctx.currentTime;
+        const masterGain = ctx.createGain();
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+
+        if (inst === 'piano') {
+          filter.frequency.setValueAtTime(Math.min(freq * 6, 4800), now);
+          filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 380), now + 1.1);
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.linearRampToValueAtTime(0.36, now + 0.012);
+          masterGain.gain.exponentialRampToValueAtTime(0.14, now + 0.25);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+
+          const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator(), osc3 = ctx.createOscillator();
+          const g1 = ctx.createGain(), g2 = ctx.createGain(), g3 = ctx.createGain();
+          osc1.type = 'triangle'; osc1.frequency.setValueAtTime(freq, now); g1.gain.value = 0.72;
+          osc2.type = 'sine';     osc2.frequency.setValueAtTime(freq * 2, now); g2.gain.value = 0.26;
+          osc3.type = 'triangle'; osc3.frequency.setValueAtTime(freq * 3, now); g3.gain.value = 0.1;
+          osc1.connect(g1).connect(filter); osc2.connect(g2).connect(filter); osc3.connect(g3).connect(filter);
+          filter.connect(masterGain).connect(ctx.destination);
+          osc1.start(now); osc2.start(now); osc3.start(now);
+          osc1.stop(now + 1.85); osc2.stop(now + 1.85); osc3.stop(now + 1.85);
+        } else if (inst === 'epiano') {
+          filter.frequency.setValueAtTime(2200, now);
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.linearRampToValueAtTime(0.3, now + 0.015);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.4);
+          const osc1 = ctx.createOscillator(), osc2 = ctx.createOscillator();
+          osc1.type = 'sine'; osc1.frequency.setValueAtTime(freq, now);
+          osc2.type = 'triangle'; osc2.frequency.setValueAtTime(freq * 2.002, now);
+          const g2 = ctx.createGain(); g2.gain.value = 0.18;
+          osc1.connect(filter); osc2.connect(g2).connect(filter);
+          filter.connect(masterGain).connect(ctx.destination);
+          osc1.start(now); osc2.start(now); osc1.stop(now + 1.45); osc2.stop(now + 1.45);
+        } else if (inst === 'organ') {
+          filter.frequency.setValueAtTime(1800, now);
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.linearRampToValueAtTime(0.22, now + 0.02);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+          const osc = ctx.createOscillator();
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(freq, now);
+          osc.connect(filter).connect(masterGain).connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.9);
+        } else {
+          filter.frequency.setValueAtTime(1600, now);
+          masterGain.gain.setValueAtTime(0.0001, now);
+          masterGain.gain.linearRampToValueAtTime(0.26, now + 0.05);
+          masterGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.2);
+          const osc = ctx.createOscillator();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(freq, now);
+          osc.connect(filter).connect(masterGain).connect(ctx.destination);
+          osc.start(now); osc.stop(now + 1.25);
+        }
+      }
+
+      function playNoteSound(noteName, freq) {
+        unlockAudio();
+        const inst = document.getElementById('inst-select').value;
+        if (inst === 'piano' && samplerLoaded && pianoSampler) {
+          try { pianoSampler.triggerAttackRelease(noteName, '1.6'); return; } catch (e) {}
+        }
+        playFallbackSynth(freq, inst);
+      }
+
+      // ---------------------------------------------------------
+      // 3. TÜRKÇE SESLENDİRME
+      // ---------------------------------------------------------
+      let voiceEnabled = true, availableVoices = [], selectedVoiceURI = '';
+      const voiceSelect = document.getElementById('voice-select');
+      const PRAISE_WORDS = ['Süper!', 'Aferin!', 'Tebrikler!', 'Harikasın!'];
+      const RETRY_WORDS = ['Bir daha!', 'Yaklaştın!', 'Tekrar dene!'];
+      const pickRandom = arr => arr[Math.floor(Math.random() * arr.length)];
+
+      function scoreVoice(v) {
+        const name = (v.name || '').toLowerCase(), lang = (v.lang || '').toLowerCase();
+        let score = 0;
+        if (lang.startsWith('tr')) score += 100;
+        if (name.includes('yelda')) score += 60;
+        if (name.includes('enhanced') || name.includes('gelişmiş')) score += 45;
+        if (name.includes('premium') || name.includes('natural') || name.includes('neural')) score += 40;
+        if (name.includes('emel') || name.includes('filiz') || name.includes('female') || name.includes('siri')) score += 25;
+        if (name.includes('compact') || name.includes('espeak')) score -= 30;
+        return score;
+      }
+
+      function populateVoices() {
+        if (!('speechSynthesis' in window) || !voiceSelect) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return;
+        const trVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('tr'));
+        const list = (trVoices.length ? trVoices : voices).slice().sort((a, b) => scoreVoice(b) - scoreVoice(a));
+        availableVoices = list;
+        const prev = selectedVoiceURI;
+        voiceSelect.innerHTML = '';
+        list.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI;
+          opt.textContent = v.name + (v.lang ? ` (${v.lang})` : '');
+          voiceSelect.appendChild(opt);
+        });
+        selectedVoiceURI = (prev && list.some(v => v.voiceURI === prev)) ? prev : (list[0]?.voiceURI || '');
+        voiceSelect.value = selectedVoiceURI;
+      }
+
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      voiceSelect.addEventListener('change', e => {
+        selectedVoiceURI = e.target.value;
+        speakTR('Merhaba! Hazırız.', 0.94, 1.15);
+      });
+
+      function speakTR(text, rate = 0.94, pitch = 1.15) {
+        if (!('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'tr-TR'; utter.rate = rate; utter.pitch = pitch; utter.volume = 1.0;
+          const chosen = availableVoices.find(v => v.voiceURI === selectedVoiceURI) || availableVoices[0];
+          if (chosen) utter.voice = chosen;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      function stopSpeech() {
+        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      }
+
+      function playRewardFanfare() {
+        try {
+          const ctx = getAudioCtx(), now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.50].forEach((freq, i) => {
+            const osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now + i * 0.085);
+            gain.gain.setValueAtTime(0.0001, now + i * 0.085);
+            gain.gain.linearRampToValueAtTime(0.24, now + i * 0.085 + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.085 + 0.35);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(now + i * 0.085); osc.stop(now + i * 0.085 + 0.38);
+          });
+        } catch (e) {}
+      }
+
+      // ---------------------------------------------------------
+      // 4. DURUM & KLAVYE ÇİZİMİ
+      // ---------------------------------------------------------
+      let currentTab = 'free', showLabels = true, oneOctave = false;
+      let isRecording = false, recStart = 0, recNotes = [];
+      let listenTimers = [], isListening = false;
+      let gameRunning = false, rafId = null, activeNotes = [], gameStartTime = 0;
+      let score = 0, combo = 0, maxCombo = 0, hits = 0, misses = 0, currentSongKey = 'daha_dun';
+
+      const stageEl = document.getElementById('stage');
+      const pianoEl = document.getElementById('piano');
+      let keyEls = {};
+
+      const getVisibleNotes = () => oneOctave ? ALL_NOTES.slice(0, 13) : ALL_NOTES;
+
+      function buildPiano() {
+        if (!pianoEl) return;
+        pianoEl.innerHTML = '';
+        keyEls = {};
+        const visible = getVisibleNotes();
+        const whites = visible.filter(x => !x.b);
+
+        whites.forEach(item => {
+          const k = document.createElement('div');
+          k.className = 'white-key'; k.dataset.note = item.n;
+          const dot = document.createElement('span');
+          dot.className = 'key-dot'; dot.style.background = item.c;
+          k.appendChild(dot);
+          if (showLabels) {
+            const lbl = document.createElement('span');
+            lbl.textContent = item.l;
+            k.appendChild(lbl);
+          }
+          pianoEl.appendChild(k);
+          keyEls[item.n] = k;
+        });
+
+        const whiteWidthPct = 100 / whites.length;
+        let whiteIdx = 0;
+        visible.forEach(item => {
+          if (!item.b) whiteIdx++;
+          else {
+            const bk = document.createElement('div');
+            bk.className = 'black-key'; bk.dataset.note = item.n;
+            bk.style.width = (whiteWidthPct * 0.62) + '%';
+            bk.style.left = (whiteIdx * whiteWidthPct) + '%';
+            bk.textContent = showLabels ? item.l : '';
+            pianoEl.appendChild(bk);
+            keyEls[item.n] = bk;
+          }
+        });
+
+        if (gameRunning) activeNotes.forEach(i => { if (!i.done) i.el.style.left = getNoteXPercent(i.note) + '%'; });
+        if (proRunning) proNotes.forEach(i => { if (!i.done) i.el.style.left = getNoteXPercent(i.note) + '%'; });
+      }
+
+      function ensureKeysFor(song) {
+        if (oneOctave && song.notes.some(([n]) => !keyEls[n])) {
+          oneOctave = false;
+          document.getElementById('octave-btn').textContent = '2 Oktav';
+          buildPiano();
+        }
+      }
+
+      const pointers = new Map();
+      const noteAt = e => {
+        const k = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-note]');
+        return k && pianoEl.contains(k) ? k.dataset.note : null;
+      };
+
+      pianoEl.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        const note = noteAt(e);
+        if (!note) return;
+        pointers.set(e.pointerId, note);
+        pressNote(note);
+      });
+
+      window.addEventListener('pointermove', e => {
+        if (!pointers.has(e.pointerId) || !(currentTab === 'free' || (currentTab === 'kid' && kidAct === 0))) return;
+        const note = noteAt(e), old = pointers.get(e.pointerId);
+        if (note === old) return;
+        releaseNote(old);
+        pointers.set(e.pointerId, note);
+        if (note) {
+          const voice = voiceEnabled; voiceEnabled = false;
+          pressNote(note);
+          voiceEnabled = voice;
+        }
+      });
+
+      ['pointerup', 'pointercancel'].forEach(type =>
+        window.addEventListener(type, e => { releaseNote(pointers.get(e.pointerId)); pointers.delete(e.pointerId); })
+      );
+
+      function clearHints() {
+        Object.values(keyEls).forEach(el => el.classList.remove('hint-glow', 'pro-hint'));
+      }
+
+      function pressNote(note) {
+        const info = NOTE_MAP[note];
+        if (!info) return;
+        playNoteSound(info.n, info.f);
+        if (voiceEnabled && currentTab !== 'game' && currentTab !== 'kid' && currentTab !== 'pro') {
+          speakTR(info.l.replace('#', ' diyez'), 0.94, 1.15);
+        }
+        keyEls[note]?.classList.add('active');
+        if (isRecording) recNotes.push({ note, t: performance.now() - recStart });
+        if (gameRunning) checkHit(note);
+        if (proRunning) checkProHit(note);
+        if (currentTab === 'edu') handleEduKeyPress(note);
+        if (currentTab === 'kid') kidKey(note);
+      }
+
+      const releaseNote = note => keyEls[note]?.classList.remove('active');
+
+      function spawnConfetti(count = 16) {
+        const colors = ['#ff6b6b', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7', '#9775fa'];
+        const rect = stageEl.getBoundingClientRect(), ox = rect.width / 2, oy = rect.height / 2;
+        for (let i = 0; i < count; i++) {
+          const c = document.createElement('div');
+          c.className = 'confetti'; c.style.left = ox + 'px'; c.style.top = oy + 'px';
+          c.style.background = colors[i % colors.length];
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4, dist = 60 + Math.random() * 90;
+          c.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+          c.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+          stageEl.appendChild(c);
+          setTimeout(() => c.remove(), 950);
+        }
+      }
+
+      function showPop(text, color = '#fde047') {
+        const p = document.createElement('div');
+        p.className = 'feedback-pop'; p.textContent = text; p.style.color = color;
+        stageEl.appendChild(p);
+        setTimeout(() => p.remove(), 650);
+      }
+
+      // ---------------------------------------------------------
+      // 5. EĞİTİM MODU
+      // ---------------------------------------------------------
+      let eduMode = 'notes', eduStars = 0, eduStreak = 0, eduTargetNote = null, eduSeq = [], eduUserIdx = 0, eduLocked = false, eduTimers = [];
+      const eduPanel = document.getElementById('edu-panel'), eduBadge = document.getElementById('edu-badge'), eduPrompt = document.getElementById('edu-prompt'), eduSub = document.getElementById('edu-sub'), eduSeqDots = document.getElementById('edu-seq-dots');
+
+      const updateEduStats = () => {
+        document.getElementById('edu-stars-val').textContent = eduStars + ' ⭐';
+        document.getElementById('edu-streak-val').textContent = eduStreak;
+      };
+      const clearEduTimers = () => { eduTimers.forEach(clearTimeout); eduTimers = []; clearHints(); };
+      const randomEduNote = () => EDU_WHITE_POOL[Math.floor(Math.random() * EDU_WHITE_POOL.length)];
+
+      function startEduRound() {
+        clearEduTimers(); eduLocked = false; eduSeqDots.classList.add('hidden');
+        if (eduMode === 'notes') {
+          eduTargetNote = randomEduNote();
+          const info = NOTE_MAP[eduTargetNote];
+          eduBadge.textContent = '🎨 Notaları Tanı'; eduBadge.style.background = info.c;
+          eduPrompt.textContent = `${info.colorName}... ${info.l}!`;
+          eduSub.textContent = 'Tuşların üzerindeki renkli noktalardan bul!';
+          speakTR(`${info.colorName}... ${info.l}!`, 0.94, 1.15);
+        } else if (eduMode === 'ear') {
+          eduTargetNote = randomEduNote();
+          eduBadge.textContent = '👂 Sesini Bul'; eduBadge.style.background = '#38d9a9';
+          eduPrompt.textContent = 'Hangi nota?';
+          eduSub.textContent = 'Tekrar dinlemek için 🔊 Tekrar Dinle butonuna bas.';
+          speakTR('Hangi nota?', 0.94, 1.15);
+          eduTimers.push(setTimeout(() => { const info = NOTE_MAP[eduTargetNote]; if (info) playNoteSound(info.n, info.f); }, 800));
+        } else {
+          eduBadge.textContent = '🧠 Beni Takip Et'; eduBadge.style.background = '#9775fa';
+          if (!eduSeq.length) eduSeq = [randomEduNote()];
+          eduUserIdx = 0; renderSeqDots(); playMemorySequence();
+        }
+      }
+
+      function renderSeqDots() {
+        eduSeqDots.classList.remove('hidden');
+        eduSeqDots.innerHTML = eduSeq.map((_, idx) => `<div class="edu-dot${idx < eduUserIdx ? ' done' : ''}"></div>`).join('');
+      }
+
+      function playMemorySequence() {
+        eduLocked = true;
+        eduPrompt.textContent = `Dikkatle izle (${eduSeq.length} nota)...`;
+        eduSub.textContent = 'Işıklar bitince aynı sırayla bas!';
+        eduSeq.forEach((n, i) => {
+          eduTimers.push(setTimeout(() => {
+            const info = NOTE_MAP[n], el = keyEls[n];
+            if (info) playNoteSound(info.n, info.f);
+            if (el) { el.classList.add('hint-glow'); eduTimers.push(setTimeout(() => el.classList.remove('hint-glow'), 420)); }
+          }, 450 + i * 680));
+        });
+        eduTimers.push(setTimeout(() => { eduLocked = false; eduPrompt.textContent = 'Şimdi senin sıran! ✨'; }, 450 + eduSeq.length * 680));
+      }
+
+      function handleEduKeyPress(note) {
+        if (eduLocked) return;
+        if (eduMode === 'notes' || eduMode === 'ear') {
+          if (NOTE_MAP[note].l === NOTE_MAP[eduTargetNote].l) {
+            eduStars++; eduStreak++; updateEduStats();
+            stageEl.classList.add('good-flash'); setTimeout(() => stageEl.classList.remove('good-flash'), 350);
+            const praise = pickRandom(PRAISE_WORDS);
+            showPop(praise + ' 🌟', '#fde047'); playRewardFanfare(); speakTR(praise, 0.94, 1.15); spawnConfetti(16);
+            eduLocked = true; eduTimers.push(setTimeout(startEduRound, 1250));
+          } else {
+            eduStreak = 0; updateEduStats();
+            const targetIdx = ALL_NOTES.findIndex(x => x.n === eduTargetNote), pressedIdx = ALL_NOTES.findIndex(x => x.n === note);
+            const dir = pressedIdx < targetIdx ? 'Biraz daha sağa 👉' : 'Biraz daha sola 👈';
+            const retry = pickRandom(RETRY_WORDS);
+            eduSub.textContent = `${retry} ${dir}`; speakTR(retry, 0.94, 1.15);
+            keyEls[eduTargetNote]?.classList.add('hint-glow');
+          }
+        } else {
+          if (note === eduSeq[eduUserIdx]) {
+            eduUserIdx++; renderSeqDots();
+            if (eduUserIdx === eduSeq.length) {
+              eduStars += eduSeq.length; eduStreak++; updateEduStats();
+              const praise = pickRandom(PRAISE_WORDS);
+              showPop(praise + ' 🎉', '#4ade80'); playRewardFanfare(); speakTR(praise, 0.94, 1.15); spawnConfetti(20);
+              eduLocked = true; eduSeq.push(randomEduNote());
+              eduTimers.push(setTimeout(() => { eduUserIdx = 0; renderSeqDots(); playMemorySequence(); }, 1250));
+            }
+          } else {
+            eduStreak = 0; updateEduStats();
+            const retry = pickRandom(RETRY_WORDS);
+            showPop(retry, '#f87171'); speakTR(retry, 0.94, 1.15);
+            stageEl.classList.add('miss-flash'); setTimeout(() => stageEl.classList.remove('miss-flash'), 280);
+            eduUserIdx = 0; renderSeqDots(); eduTimers.push(setTimeout(playMemorySequence, 1050));
+          }
+        }
+      }
+
+      function setEduMode(mode) {
+        eduMode = mode; eduSeq = [];
+        ['notes', 'ear', 'memory'].forEach(m => document.getElementById('edu-mode-' + m).classList.toggle('active-pill', m === mode));
+        startEduRound();
+      }
+
+      document.getElementById('edu-mode-notes').addEventListener('click', () => setEduMode('notes'));
+      document.getElementById('edu-mode-ear').addEventListener('click', () => setEduMode('ear'));
+      document.getElementById('edu-mode-memory').addEventListener('click', () => setEduMode('memory'));
+      document.getElementById('edu-replay-btn').addEventListener('click', () => {
+        if (eduMode === 'memory') { if (!eduLocked) { eduUserIdx = 0; renderSeqDots(); playMemorySequence(); } }
+        else if (eduTargetNote) {
+          const info = NOTE_MAP[eduTargetNote];
+          if (eduMode === 'notes') speakTR(`${info.colorName}... ${info.l}!`, 0.94, 1.15);
+          else playNoteSound(info.n, info.f);
+        }
+      });
+
+      // ---------------------------------------------------------
+      // 6. GENEL KONTROLLER & SEKMELER
+      // ---------------------------------------------------------
+      document.getElementById('voice-toggle-btn').addEventListener('click', e => {
+        voiceEnabled = !voiceEnabled; e.target.classList.toggle('active-pill', voiceEnabled);
+        if (!voiceEnabled) stopSpeech();
+      });
+
+      document.getElementById('octave-btn').addEventListener('click', e => {
+        stopListening(); stopGame(false); stopPro(false);
+        oneOctave = !oneOctave;
+        e.target.textContent = oneOctave ? '1 Oktav (Geniş)' : '2 Oktav';
+        buildPiano();
+      });
+
+      document.getElementById('toggle-labels').addEventListener('click', e => {
+        showLabels = !showLabels; e.target.classList.toggle('active-pill', showLabels); buildPiano();
+      });
+
+      const recBtn = document.getElementById('rec-btn'), playRecBtn = document.getElementById('play-rec-btn'), clearRecBtn = document.getElementById('clear-rec-btn');
+      recBtn.addEventListener('click', () => {
+        if (!isRecording) { isRecording = true; recNotes = []; recStart = performance.now(); recBtn.textContent = '⏹ Durdur'; recBtn.classList.add('danger'); }
+        else { isRecording = false; recBtn.textContent = '⏺ Kaydet'; recBtn.classList.remove('danger'); playRecBtn.disabled = !recNotes.length; clearRecBtn.disabled = !recNotes.length; }
+      });
+      playRecBtn.addEventListener('click', () => recNotes.forEach(i => setTimeout(() => { pressNote(i.note); setTimeout(() => releaseNote(i.note), 240); }, i.t)));
+      clearRecBtn.addEventListener('click', () => { recNotes = []; playRecBtn.disabled = clearRecBtn.disabled = true; });
+
+      const listenBtn = document.getElementById('listen-btn');
+      function stopListening() {
+        listenTimers.forEach(clearTimeout); listenTimers = []; isListening = false;
+        listenBtn.textContent = '🔊 Dinle'; listenBtn.classList.remove('danger');
+        Object.keys(keyEls).forEach(releaseNote);
+      }
+
+      listenBtn.addEventListener('click', () => {
+        if (isListening) { stopListening(); return; }
+        stopGame(false); stopPro(false); unlockAudio();
+        const song = SONGS[document.getElementById('song-select').value];
+        const beatMs = 760 / parseFloat(document.getElementById('speed-select').value);
+        ensureKeysFor(song);
+        isListening = true; listenBtn.textContent = '⏹ Durdur'; listenBtn.classList.add('danger');
+        let maxT = 0;
+        song.notes.forEach(([note, beat]) => {
+          const t = beat * beatMs; if (t > maxT) maxT = t;
+          listenTimers.push(setTimeout(() => {
+            const info = NOTE_MAP[note]; if (!info) return;
+            playNoteSound(info.n, info.f);
+            const el = keyEls[note];
+            if (el) { el.classList.add('active'); setTimeout(() => el.classList.remove('active'), Math.max(180, beatMs * 0.65)); }
+          }, t));
+        });
+        listenTimers.push(setTimeout(stopListening, maxT + 700));
+      });
+
+      const stageHint = document.getElementById('stage-hint');
+      function switchTab(tab) {
+        currentTab = tab;
+        stopListening(); stopSpeech(); stopGame(false); stopPro(false); clearEduTimers();
+        kidTab(tab === 'kid');
+        ['free', 'game', 'pro', 'edu'].forEach(t => {
+          document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+          document.getElementById(t + '-controls').classList.toggle('hidden', t !== tab);
+        });
+        stageEl.classList.toggle('pro-mode', tab === 'pro');
+        ['pro-progress-wrap', 'pro-time-badge', 'pro-hit-line'].forEach(id => document.getElementById(id).classList.toggle('hidden', tab !== 'pro'));
+        eduPanel.classList.toggle('hidden', tab !== 'edu');
+        stageHint.classList.toggle('hidden', tab === 'edu' || tab === 'kid');
+        if (tab === 'free') stageHint.innerHTML = 'Gerçek piyano sesiyle serbest çalabilir, kayıt alabilir veya diğer sekmelere geçebilirsiniz.';
+        else if (tab === 'game') stageHint.innerHTML = 'Şarkıyı seçip <strong>🔊 Dinle</strong> ile tamamını dinleyebilir veya <strong>▶ Başlat</strong> ile oynayabilirsiniz.';
+        else if (tab === 'pro') stageHint.innerHTML = '<strong>Beyaz Tuş = Sarı</strong>, <strong>Siyah Tuş = Mavi</strong> yuvarlak!<br>Mod seçip <strong>▶ Başlat</strong> ile hemen çalmaya başla.';
+        else if (tab === 'edu') startEduRound();
+      }
+
+      ['free', 'game', 'pro', 'edu'].forEach(t => document.getElementById('tab-' + t).addEventListener('click', () => switchTab(t)));
+
+      // ---------------------------------------------------------
+      // 7. OYUN MODU
+      // ---------------------------------------------------------
+      function updateStats() {
+        document.getElementById('score-val').textContent = score;
+        document.getElementById('combo-val').textContent = 'x' + combo;
+        const total = hits + misses;
+        document.getElementById('acc-val').textContent = total ? Math.round((hits / total) * 100) + '%' : '100%';
+      }
+
+      function getNoteXPercent(note) {
+        const el = keyEls[note]; if (!el) return 50;
+        const pr = pianoEl.getBoundingClientRect(), kr = el.getBoundingClientRect();
+        return ((kr.left + kr.width / 2 - pr.left) / pr.width) * 100;
+      }
+
+      function startGame() {
+        stopListening(); stopGame(false); unlockAudio();
+        currentSongKey = document.getElementById('song-select').value;
+        const song = SONGS[currentSongKey], speed = parseFloat(document.getElementById('speed-select').value);
+        const travelMs = 2600 / speed, beatMs = 760 / speed;
+        ensureKeysFor(song);
+        score = combo = maxCombo = hits = misses = 0; updateStats();
+        stageHint.classList.add('hidden');
+        document.getElementById('start-game-btn').classList.add('hidden');
+        document.getElementById('stop-game-btn').classList.remove('hidden');
+
+        activeNotes = song.notes.map(([note, beat]) => {
+          const el = document.createElement('div');
+          el.className = 'note-ball'; el.textContent = NOTE_MAP[note]?.l || note;
+          el.style.background = NOTE_MAP[note]?.c || '#fff';
+          el.style.left = getNoteXPercent(note) + '%'; el.style.top = '-40px';
+          stageEl.appendChild(el);
+          return { note, startTime: beat * beatMs, travelMs, progress: -1, el, done: false };
+        });
+
+        gameStartTime = performance.now(); gameRunning = true; loop();
+      }
+
+      function loop() {
+        if (!gameRunning) return;
+        const now = performance.now() - gameStartTime, stageH = stageEl.clientHeight;
+        let remaining = 0;
+        activeNotes.forEach(item => {
+          if (item.done) return;
+          const progress = (now - item.startTime) / item.travelMs;
+          item.progress = progress;
+          if (progress >= 0 && progress <= 1.15) item.el.style.top = (progress * stageH) + 'px';
+          if (progress > 1.15) {
+            item.done = true; item.el.remove(); misses++; combo = 0;
+            stageEl.classList.add('miss-flash'); setTimeout(() => stageEl.classList.remove('miss-flash'), 260);
+            showPop('Kaçırdın!', '#f87171'); updateStats();
+          } else remaining++;
+        });
+        const near = Math.min(1, Math.max(0, ...activeNotes.filter(i => !i.done).map(i => i.progress)));
+        const red = near < 0.35 ? 0 : (near - 0.35) / 0.65;
+        stageEl.style.background = `radial-gradient(circle at 50% 100%, rgba(239, 68, 68, ${(red * 0.8).toFixed(2)}) 0%, #0d0f20 85%)`;
+        if (!remaining) { stopGame(true); return; }
+        rafId = requestAnimationFrame(loop);
+      }
+
+      function checkHit(note) {
+        let best = null, bestProgress = -1;
+        activeNotes.forEach(item => {
+          if (!item.done && item.note === note && item.progress >= 0 && item.progress <= 1.15 && item.progress > bestProgress) {
+            best = item; bestProgress = item.progress;
+          }
+        });
+        if (best) {
+          best.done = true; best.el.remove(); hits++; combo++; if (combo > maxCombo) maxCombo = combo;
+          if (bestProgress >= 0.76) {
+            score += 100 * Math.min(combo, 5); showPop('Mükemmel! ⭐', '#fde047');
+            stageEl.classList.add('hit-blue'); setTimeout(() => stageEl.classList.remove('hit-blue'), 220);
+          } else {
+            score += 50; showPop(bestProgress < 0.5 ? 'Erken ama doğru! ✨' : 'İyi! ✨', '#4ade80');
+          }
+          updateStats();
+        }
+      }
+
+      function stopGame(finished) {
+        stageEl.style.background = ''; gameRunning = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        activeNotes.forEach(x => x.el.remove()); activeNotes = [];
+        document.getElementById('start-game-btn').classList.remove('hidden');
+        document.getElementById('stop-game-btn').classList.add('hidden');
+        if (finished) saveAndShowSummary();
+      }
+
+      function saveAndShowSummary() {
+        const total = hits + misses, acc = total ? Math.round((hits / total) * 100) : 0;
+        const stars = acc >= 85 ? '⭐⭐⭐' : acc >= 55 ? '⭐⭐' : '⭐';
+        const speedLabel = document.getElementById('speed-select').selectedOptions[0].textContent;
+        const songTitle = SONGS[currentSongKey].title;
+        const list = JSON.parse(localStorage.getItem('piyano_scores') || '[]');
+        list.unshift({ song: songTitle, speed: speedLabel, score, acc, date: new Date().toLocaleDateString('tr-TR') });
+        localStorage.setItem('piyano_scores', JSON.stringify(list.slice(0, 30)));
+        document.getElementById('summary-title').textContent = songTitle;
+        document.getElementById('summary-stars').textContent = stars;
+        document.getElementById('summary-stats').innerHTML = `Puan: <strong>${score}</strong><br>İsabet: <strong>${acc}%</strong><br>En Yüksek Kombo: <strong>x${maxCombo}</strong><br>Hız: <strong>${speedLabel}</strong>`;
+        document.getElementById('summary-modal').classList.add('open');
+      }
+
+      document.getElementById('start-game-btn').addEventListener('click', startGame);
+      document.getElementById('stop-game-btn').addEventListener('click', () => stopGame(false));
+      document.getElementById('close-summary-btn').addEventListener('click', () => document.getElementById('summary-modal').classList.remove('open'));
+
+      // ---------------------------------------------------------
+      // 7.5 PRO MOD
+      // ---------------------------------------------------------
+      let proRunning = false, proMode = 'learn', proRafId = null, proNotes = [], proElapsed = 0, proLastTs = 0, proTotalMs = 0;
+      let proScore = 0, proCombo = 1, proPerfect = 0, proEarly = 0, proMiss = 0, proMaxCombo = 1, proSongKey = 'daha_dun';
+
+      const proBar = document.getElementById('pro-progress-bar'), proTimeBadge = document.getElementById('pro-time-badge');
+      const fmtTime = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+      function updateProUI() {
+        document.getElementById('pro-score-val').textContent = proScore;
+        document.getElementById('pro-combo-val').textContent = 'x' + proCombo;
+        const remain = Math.max(0, proTotalMs - proElapsed);
+        document.getElementById('pro-time-val').textContent = fmtTime(remain);
+        proTimeBadge.textContent = fmtTime(remain);
+        proBar.style.width = (proTotalMs > 0 ? Math.min(100, (proElapsed / proTotalMs) * 100) : 0).toFixed(1) + '%';
+      }
+
+      function setProMode(mode) {
+        proMode = mode;
+        document.getElementById('pro-mode-learn').classList.toggle('active-pill', mode === 'learn');
+        document.getElementById('pro-mode-play').classList.toggle('active-pill', mode === 'play');
+      }
+      document.getElementById('pro-mode-learn').addEventListener('click', () => setProMode('learn'));
+      document.getElementById('pro-mode-play').addEventListener('click', () => setProMode('play'));
+
+      function startPro() {
+        stopListening(); stopGame(false); stopPro(false); unlockAudio();
+        proSongKey = proSongSelect.value;
+        const song = SONGS[proSongKey], speed = parseFloat(document.getElementById('pro-speed-select').value);
+        const beatMs = 700 / speed, travelMs = 2200 / speed;
+        ensureKeysFor(song);
+        proScore = proPerfect = proEarly = proMiss = proElapsed = 0; proCombo = proMaxCombo = 1;
+        stageHint.classList.add('hidden');
+        document.getElementById('pro-start-btn').classList.add('hidden');
+        document.getElementById('pro-stop-btn').classList.remove('hidden');
+
+        let maxStart = 0;
+        proNotes = song.notes.map(([note, beat]) => {
+          const info = NOTE_MAP[note], el = document.createElement('div');
+          el.className = 'pro-note-ball ' + (info?.b ? 'black-note' : 'white-note');
+          el.textContent = info?.l || note;
+          el.style.left = getNoteXPercent(note) + '%'; el.style.top = '-40px';
+          stageEl.appendChild(el);
+          const startTime = beat * beatMs; if (startTime > maxStart) maxStart = startTime;
+          return { note, startTime, travelMs, progress: -1, el, done: false };
+        });
+
+        proTotalMs = maxStart + travelMs; proLastTs = performance.now(); proRunning = true;
+        updateProUI(); proLoop();
+      }
+
+      function proLoop() {
+        if (!proRunning) return;
+        const ts = performance.now(), dt = Math.min(50, ts - proLastTs); proLastTs = ts;
+        const hitY = stageEl.clientHeight - 16;
+
+        let waitingNote = null;
+        if (proMode === 'learn') waitingNote = proNotes.find(i => !i.done && i.progress >= 0.96) || null;
+        if (!waitingNote) proElapsed += dt;
+
+        clearHints();
+        const hintTarget = waitingNote || proNotes.find(i => !i.done && i.progress >= 0.55);
+        if (hintTarget && keyEls[hintTarget.note]) keyEls[hintTarget.note].classList.add('pro-hint');
+
+        let remaining = 0;
+        proNotes.forEach(item => {
+          if (item.done) return;
+          const p = (proElapsed - item.startTime) / item.travelMs;
+          item.progress = p;
+          if (p >= -0.05 && p <= 1.12) item.el.style.top = (p * hitY) + 'px';
+          if (proMode === 'play' && p > 1.12) {
+            item.done = true; item.el.remove(); proMiss++; proCombo = 1;
+            stageEl.classList.add('miss-flash'); setTimeout(() => stageEl.classList.remove('miss-flash'), 220);
+            showPop('KAYIP!', '#f87171');
+          } else remaining++;
+        });
+
+        updateProUI();
+        if (!remaining) { stopPro(true); return; }
+        proRafId = requestAnimationFrame(proLoop);
+      }
+
+      function checkProHit(note) {
+        let best = null, bestDist = Infinity;
+        proNotes.forEach(item => {
+          if (!item.done && item.note === note && item.progress >= 0.35 && item.progress <= 1.12) {
+            const d = Math.abs(1 - item.progress); if (d < bestDist) { best = item; bestDist = d; }
+          }
+        });
+        if (best) {
+          best.done = true; best.el.remove();
+          if (best.progress >= 0.80) {
+            proPerfect++; proCombo = Math.min(8, proCombo + 1); if (proCombo > proMaxCombo) proMaxCombo = proCombo;
+            proScore += 100 * proCombo; showPop('MÜKEMMEL! ⭐', '#fde047');
+          } else {
+            proEarly++; proScore += 50 * proCombo; showPop('ERKEN!', '#38bdf8');
+          }
+          updateProUI();
+        }
+      }
+
+      function stopPro(finished) {
+        proRunning = false; if (proRafId) cancelAnimationFrame(proRafId);
+        proNotes.forEach(x => x.el.remove()); proNotes = []; clearHints();
+        document.getElementById('pro-start-btn').classList.remove('hidden');
+        document.getElementById('pro-stop-btn').classList.add('hidden');
+        if (finished) {
+          const total = proPerfect + proEarly + proMiss;
+          const acc = total ? Math.round(((proPerfect + proEarly * 0.7) / total) * 100) : 0;
+          const stars = acc >= 85 ? '⭐⭐⭐' : acc >= 55 ? '⭐⭐' : '⭐';
+          const songTitle = SONGS[proSongKey].title;
+          const list = JSON.parse(localStorage.getItem('piyano_scores') || '[]');
+          list.unshift({ song: songTitle + ' (Pro)', speed: proMode === 'learn' ? 'Öğrenme' : 'Profesyonel', score: proScore, acc, date: new Date().toLocaleDateString('tr-TR') });
+          localStorage.setItem('piyano_scores', JSON.stringify(list.slice(0, 30)));
+          document.getElementById('summary-title').textContent = songTitle + ' (Pro)';
+          document.getElementById('summary-stars').textContent = stars;
+          document.getElementById('summary-stats').innerHTML = `Puan: <strong>${proScore}</strong><br>İsabet: <strong>${acc}%</strong><br>Mükemmel: <strong>${proPerfect}</strong> • Erken: <strong>${proEarly}</strong> • Kayıp: <strong>${proMiss}</strong><br>Maks Kombo: <strong>x${proMaxCombo}</strong>`;
+          document.getElementById('summary-modal').classList.add('open');
+        }
+      }
+
+      document.getElementById('pro-start-btn').addEventListener('click', startPro);
+      document.getElementById('pro-stop-btn').addEventListener('click', () => stopPro(false));
+
+      function renderScores() {
+        const list = JSON.parse(localStorage.getItem('piyano_scores') || '[]'), el = document.getElementById('scores-content');
+        if (!list.length) { el.innerHTML = '<p style="color:var(--muted);font-size:13px;">Henüz kayıtlı skor yok.</p>'; return; }
+        el.innerHTML = `<table><thead><tr><th>Şarkı</th><th>Mod/Hız</th><th>Puan</th><th>İsabet</th><th>Tarih</th></tr></thead><tbody>` +
+          list.map(r => `<tr><td>${r.song}</td><td>${r.speed}</td><td><strong>${r.score}</strong></td><td>${r.acc}%</td><td>${r.date}</td></tr>`).join('') + `</tbody></table>`;
+      }
+
+      document.getElementById('open-scores-btn').addEventListener('click', () => { renderScores(); document.getElementById('scores-modal').classList.add('open'); });
+      document.getElementById('close-scores-btn').addEventListener('click', () => document.getElementById('scores-modal').classList.remove('open'));
+      document.getElementById('clear-scores-btn').addEventListener('click', () => { localStorage.removeItem('piyano_scores'); renderScores(); });
+
+      window.addEventListener('resize', () => {
+        if (gameRunning) activeNotes.forEach(i => { if (!i.done) i.el.style.left = getNoteXPercent(i.note) + '%'; });
+        if (proRunning) proNotes.forEach(i => { if (!i.done) i.el.style.left = getNoteXPercent(i.note) + '%'; });
+      });
+
+      // ---------------------------------------------------------
+      // STADYUM
+      // ---------------------------------------------------------
+      const $ = id => document.getElementById(id);
+      const kidBtns = [...document.querySelectorAll('[data-act]')];
+      const KID_INTRO = [
+        'Tuşlara bas ve dinle. Sola gidince ses kalınlaşır, sağa gidince incelir.',
+        'Sesi dinle. Kalınsa file, inceyse kuşa bas.',
+        'İki ses dinle. Aynı mı, farklı mı?',
+        'İki siyah tuşun hemen solundaki tuş, Do. Do\'yu bul!'
+      ];
+      let kidAct = 0, kidGoals = 0, kidWrong = 0, kidAnswer = null, kidSounds = [], kidBusy = true;
+      let kidTimers = [], kidSaved = null, kidDone = new Set(), kidPlayers = 0;
+      try { const d = JSON.parse(localStorage.getItem('piyano_stadyum') || '{}'); kidDone = new Set(d.done || []); kidPlayers = d.players || 0; } catch (e) {}
+
+      const kidLater = (fn, ms) => kidTimers.push(setTimeout(fn, ms));
+      function kidClear() { kidTimers.forEach(clearTimeout); kidTimers = []; clearHints(); }
+      function kidKeyboard(small) { if (oneOctave === small) return; oneOctave = small; $('octave-btn').textContent = small ? '1 Oktav (Geniş)' : '2 Oktav'; buildPiano(); }
+
+      function kidTab(on) {
+        kidClear(); $('tab-kid').classList.toggle('active', on); $('kid-controls').classList.toggle('hidden', !on); $('kid-panel').classList.toggle('hidden', !on); stageEl.classList.toggle('kid', on);
+        if (on) { if (kidSaved === null) kidSaved = oneOctave; kidStart(0); }
+        else if (kidSaved !== null) { kidKeyboard(kidSaved); kidSaved = null; }
+      }
+
+      function kidRender() {
+        $('kid-balls').textContent = '⚽'.repeat(kidGoals) + '⚪'.repeat(5 - kidGoals);
+        $('kid-team').innerHTML = Array.from({ length: kidPlayers }, (_, i) => `<div class="kid-shirt" style="background:${ALL_NOTES[[0,2,4,5,7,9,11][i % 7]].c}">${i + 1}</div>`).join('');
+        kidBtns[3].textContent = ([0, 1, 2].every(a => kidDone.has(a)) ? '🏠' : '🔒') + ' Do Evi';
+        kidBtns.forEach((b, i) => b.classList.toggle('active-pill', i === kidAct));
+      }
+
+      function kidButtons(list) {
+        $('kid-answers').innerHTML = '';
+        list.forEach(([value, label]) => {
+          const b = document.createElement('button'); b.textContent = label; b.dataset.v = value;
+          b.addEventListener('click', () => kidJudge(value)); $('kid-answers').appendChild(b);
+        });
+      }
+
+      function kidPlay(delay) {
+        kidBusy = true;
+        kidSounds.forEach(([n, f], i) => kidLater(() => playNoteSound(n, f), delay + i * 1100));
+        kidLater(() => kidBusy = false, delay + Math.max(0, kidSounds.length - 1) * 1100 + 300);
+      }
+
+      function kidStart(act) {
+        kidClear(); stopSpeech(); unlockAudio(); kidAct = act; kidGoals = 0; kidKeyboard(act === 3);
+        $('kid-icon').textContent = ['🎹', '👂', '👂', '🏠'][act]; kidButtons([]); kidRender();
+        speakTR(KID_INTRO[act]); kidRound(4500);
+      }
+
+      function kidRound(delay) {
+        kidClear(); kidWrong = 0; kidSounds = [];
+        const coin = Math.random() < 0.5, level = Math.min(2, Math.floor(kidGoals / 2));
+        if (kidAct === 0) { kidAnswer = new Set(); kidBusy = false; return; }
+        if (kidAct === 1) {
+          const [low, high] = [[['C2', 65.41], ['C6', 1046.5]], [['C3', 130.81], ['C5', 523.25]], [['F3', 174.61], ['A4', 440]]][level];
+          kidAnswer = coin ? 'low' : 'high'; kidSounds = [coin ? low : high];
+          kidButtons([['low', '🐘 Kalın'], ['high', '🐦 İnce']]);
+        } else if (kidAct === 2) {
+          const other = [['C5', 523.25], ['G4', 392], ['E4', 329.63]][level];
+          kidAnswer = coin ? 'same' : 'diff'; kidSounds = [['C4', 261.63], coin ? ['C4', 261.63] : other];
+          kidButtons([['same', '👯 Aynı'], ['diff', '🔀 Farklı']]);
+        } else {
+          kidAnswer = 'do'; kidBusy = false;
+          (kidGoals < 1 ? ['C#4', 'D#4', 'C4'] : kidGoals < 3 ? ['C#4', 'D#4'] : []).forEach(n => keyEls[n]?.classList.add('hint-glow'));
+          return;
+        }
+        kidPlay(delay);
+      }
+
+      function kidJudge(value) {
+        if (kidBusy) return;
+        if (value === kidAnswer) { kidBusy = true; kidGoal(); return; }
+        kidWrong++; speakTR(kidAct === 3 ? 'Siyah ikizlere bak.' : 'Bir daha dinleyelim.');
+        if (kidWrong >= 2) {
+          if (kidAct === 3) keyEls.C4?.classList.add('hint-glow');
+          else $('kid-answers').querySelector(`[data-v="${kidAnswer}"]`)?.classList.add('glow');
+        }
+        if (kidSounds.length) kidPlay(1600);
+      }
+
+      function kidGoal() {
+        kidGoals++; kidRender();
+        if (kidGoals < 5) { showPop('👏'); speakTR(pickRandom(PRAISE_WORDS)); kidLater(() => kidRound(0), 1600); return; }
+        kidClear(); kidBusy = true; kidDone.add(kidAct); kidPlayers = Math.min(11, kidPlayers + 1);
+        try { localStorage.setItem('piyano_stadyum', JSON.stringify({ done: [...kidDone], players: kidPlayers })); } catch (e) {}
+        kidRender(); $('kid-icon').textContent = '🏆'; playRewardFanfare(); spawnConfetti(24);
+        speakTR('Goool! Takıma yeni bir oyuncu katıldı!');
+        kidButtons([]);
+        const again = document.createElement('button'); again.textContent = '🔁';
+        again.addEventListener('click', () => kidStart(kidAct)); $('kid-answers').appendChild(again);
+      }
+
+      function kidKey(note) {
+        if (kidAct === 3 && !kidBusy) kidJudge(NOTE_MAP[note].l === 'Do' ? 'do' : 'x');
+        else if (kidAct === 0 && !kidBusy) {
+          const i = ALL_NOTES.findIndex(x => x.n === note);
+          if (i < 8) kidAnswer.add('low'); if (i > 16) kidAnswer.add('high');
+          if (kidAnswer.size === 2) { kidAnswer.clear(); kidGoals++; kidRender(); if (kidGoals === 5) { kidGoals = 4; kidGoal(); } }
+        }
+      }
+
+      $('tab-kid').addEventListener('click', () => switchTab('kid'));
+      kidBtns.forEach((b, i) => b.addEventListener('click', () => {
+        if (i === 3 && ![0, 1, 2].every(a => kidDone.has(a))) { speakTR('Önce diğer üç oyunu bitirelim.'); return; }
+        kidStart(i);
+      }));
+      $('kid-replay').addEventListener('click', () => kidSounds.length && !kidBusy ? kidPlay(0) : speakTR(KID_INTRO[kidAct]));
+
+      try { buildPiano(); } catch (err) { console.error('Klavye çizim hatası:', err); }
+    });
+  </script>
+</body>
+</html>
