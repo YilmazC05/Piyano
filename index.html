@@ -640,28 +640,28 @@ document.querySelectorAll('[data-kid]').forEach(b=>b.onclick=()=>startKid(+b.dat
 for(const s of songs.values()){if(s.type!=='legacy')continue;let op=el('option',s.title);op.value=s.id;$('game-song').append(op)}$('game-song').value='daha_dun';
 try{changeTab('free');buildMenus();renderLibrary();loadImports()}catch(e){console.error(e);center.hidden=false;center.textContent='Başlatma hatası: '+e.message}
 </script>
-<script>
 (() => {
-  // 1) Pro Mod dışındaki / tüm notalarda kısa kesilmeyi kaldır, tek tıkta doğal tam ses ver
-  if (typeof playVoice === 'function') {
-    const _pv = playVoice;
-    playVoice = function(midi, velocity = 0.78, len = null, delay = 0, inst) {
-      // len gönderilse bile minimum 1.4s doğal sönümleme ver ki basılı tutmak gerekmesin
-      const naturalLen = len == null ? null : Math.max(1.4, len);
-      return _pv(midi, velocity, naturalLen, delay, inst);
-    };
-  }
-
-  // 2) Şarkı/Pro hız çarpanını yukarıdaki koddaki rahat ayara (beat 760ms / travel 2600ms) yaklaştır
+  // 1) Pro Mod hız seçeneklerini Oyun Modu ile eşitle
   const proSpeed = document.getElementById('pro-speed-select');
   if (proSpeed) {
     proSpeed.innerHTML = `
       <option value="0.45">Daha Yavaş</option>
       <option value="0.7">Yavaş</option>
-      <option value="0.88" selected>Normal</option>
-      <option value="1.2">Hızlı</option>
-      <option value="1.6">Daha Hızlı</option>
+      <option value="1" selected>Normal</option>
+      <option value="1.4">Hızlı</option>
+      <option value="1.9">Daha Hızlı</option>
     `;
+  }
+
+  // 2) startPro içindeki beatMs (700 -> 760) ve travelMs (2200 -> 2600) oranını Oyun Modu ile eşitle
+  if (typeof startPro === 'function') {
+    const src = startPro.toString();
+    const patched = src
+      .replace(/beatMs\s*=\s*700\s*\/\s*speed/, 'beatMs = 760 / speed')
+      .replace(/travelMs\s*=\s*2200\s*\/\s*speed/, 'travelMs = 2600 / speed');
+    if (patched !== src) {
+      startPro = (new Function('return ' + patched))();
+    }
   }
 })();
 </script>
